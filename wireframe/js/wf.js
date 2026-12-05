@@ -44,6 +44,40 @@
     go(0); setPaused(reduce);
   }
 
+  /* about: horizontal timeline arrows */
+  $$('[data-htl]').forEach((track) => {
+    const nav = $('[data-htl-nav]', track.parentElement);
+    if (!nav) return;
+    const prev = $('[data-prev]', nav), next = $('[data-next]', nav);
+    const upd = () => { prev.disabled = track.scrollLeft < 4; next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4; };
+    const go = (d) => track.scrollBy({ left: d * track.clientWidth * 0.75, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    prev.addEventListener('click', () => go(-1)); next.addEventListener('click', () => go(1));
+    track.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true }); addEventListener('resize', upd); upd();
+  });
+
+  /* join: Apply Now opens the application form with the role filled in */
+  const applyDlg = $('#apply-dialog');
+  if (applyDlg) {
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-apply]'); if (!b) return;
+      $('#a-role', applyDlg).value = b.dataset.apply;
+      const st = $('.demo', applyDlg); if (st) st.hidden = true;
+      applyDlg.showModal(); $('#a-name', applyDlg).focus();
+    });
+    $$('[data-close]', applyDlg).forEach((x) => x.addEventListener('click', () => applyDlg.close()));
+    applyDlg.addEventListener('click', (e) => { if (e.target === applyDlg) applyDlg.close(); });
+  }
+
+  /* awards: filter by type */
+  const aw = $('[data-awards]');
+  if (aw) {
+    const btns = $$('.chips--filter button', aw), items = $$('.awards > li', aw);
+    btns.forEach((b) => b.addEventListener('click', () => {
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      items.forEach((li) => { li.hidden = !!b.dataset.type && li.dataset.type !== b.dataset.type; });
+    }));
+  }
+
   /* mobile drawer */
   const mb = $('.menu-btn'), dr = $('#drawer');
   if (mb && dr) {

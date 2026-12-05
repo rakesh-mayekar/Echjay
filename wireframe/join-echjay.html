@@ -33,25 +33,36 @@
 <nav class="crumbs wrap" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><a href="life-at-echjay.html">Careers</a></li><li><span aria-current="page">Join Echjay</span></li></ol></nav>
 <section class="phead phead--band"><div class="wrap"><h1>Join Echjay</h1><div class="lead"><p><span class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</span></p></div></div></section>
 <section class="sec sec--flush">
-  <div class="wrap join">
-    <div>
-      <h2>Current Openings</h2>
-      <div class="empty"><h3>No vacancies are listed at the moment</h3><p>Roles will appear here when supplied. You can still send your CV using the form.</p></div>
-      <p class="note mt">Layout when vacancies exist (shown for review, not a real role):</p>
-      <details class="role"><summary><span><strong><span class="tbc">[Role title]</span></strong></span><span><span class="tbc">[Department]</span></span><span><span class="tbc">[Location]</span></span><svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><div class="role__body"><p><span class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.</span></p><a class="btn btn--secondary" href="#apply">Apply</a></div></details>
-    </div>
-    <form class="form" id="apply" data-demo-form novalidate>
-      <h2>Apply</h2>
-      <div class="field"><label for="a-name">Full name</label><input id="a-name" name="name" required autocomplete="name"><p class="err" aria-live="polite"></p></div>
-      <div class="field"><label for="a-email">Email</label><input id="a-email" name="email" type="email" required autocomplete="email"><p class="err" aria-live="polite"></p></div>
-      <div class="field"><label for="a-phone">Phone</label><input id="a-phone" name="phone" type="tel" autocomplete="tel"><p class="err"></p></div>
-      <div class="field"><label for="a-role">Role applied for</label><input id="a-role" name="role"><p class="err"></p></div>
-      <div class="field"><span class="label">CV</span><div class="upload" aria-label="CV upload placeholder">Upload CV (placeholder, no file is uploaded)</div></div>
-      <button type="submit" class="btn btn--primary">Apply</button>
-      <p class="demo" role="status" aria-live="polite" hidden></p>
-    </form>
+  <div class="wrap">
+    <div class="sec__head"><h2>Current Openings</h2><p class="count">3 openings</p></div>
+    <p class="note">Sample listings for layout review only. Real vacancies (title, department, location, details) to be supplied by Echjay.</p>
+    <ul class="roles"><li><details class="role"><summary><span class="role__title">Sample role 01 <span class="tbc">[Role title]</span></span><span><span class="tbc">[Department]</span></span><span><span class="tbc">[Location]</span></span><span class="role__more">Details <svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></summary>
+      <div class="role__body"><p><span class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.</span></p><ul class="bullets"><li><span class="lorem">Responsibility lorem ipsum dolor sit amet</span></li><li><span class="lorem">Requirement lorem ipsum dolor sit amet</span></li></ul></div></details>
+      <button type="button" class="btn btn--primary role__apply" data-apply="Sample role 01">Apply Now</button></li><li><details class="role"><summary><span class="role__title">Sample role 02 <span class="tbc">[Role title]</span></span><span><span class="tbc">[Department]</span></span><span><span class="tbc">[Location]</span></span><span class="role__more">Details <svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></summary>
+      <div class="role__body"><p><span class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.</span></p><ul class="bullets"><li><span class="lorem">Responsibility lorem ipsum dolor sit amet</span></li><li><span class="lorem">Requirement lorem ipsum dolor sit amet</span></li></ul></div></details>
+      <button type="button" class="btn btn--primary role__apply" data-apply="Sample role 02">Apply Now</button></li><li><details class="role"><summary><span class="role__title">Sample role 03 <span class="tbc">[Role title]</span></span><span><span class="tbc">[Department]</span></span><span><span class="tbc">[Location]</span></span><span class="role__more">Details <svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></summary>
+      <div class="role__body"><p><span class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.</span></p><ul class="bullets"><li><span class="lorem">Responsibility lorem ipsum dolor sit amet</span></li><li><span class="lorem">Requirement lorem ipsum dolor sit amet</span></li></ul></div></details>
+      <button type="button" class="btn btn--primary role__apply" data-apply="Sample role 03">Apply Now</button></li></ul>
   </div>
 </section>
+<section class="sec sec--surface">
+  <div class="wrap cta">
+    <div><h2>Don't see a suitable role?</h2><p>Send your CV and we will consider you for future openings.</p></div>
+    <div class="cta__act"><button type="button" class="btn btn--primary" data-apply="General application (future openings)">Submit Your CV</button></div>
+  </div>
+</section>
+<dialog class="modal" id="apply-dialog" aria-labelledby="apply-title">
+  <form class="form" data-demo-form novalidate>
+    <div class="modal__head"><h2 id="apply-title">Apply</h2><button type="button" class="modal__x" data-close aria-label="Close">×</button></div>
+    <div class="field"><label for="a-role">Role</label><input id="a-role" name="role" readonly></div>
+    <div class="field"><label for="a-name">Full name</label><input id="a-name" name="name" required autocomplete="name"><p class="err" aria-live="polite"></p></div>
+    <div class="field"><label for="a-email">Email</label><input id="a-email" name="email" type="email" required autocomplete="email"><p class="err" aria-live="polite"></p></div>
+    <div class="field"><label for="a-phone">Phone</label><input id="a-phone" name="phone" type="tel" autocomplete="tel"><p class="err"></p></div>
+    <div class="field"><span class="label">CV</span><div class="upload">Upload CV (placeholder, no file is uploaded)</div></div>
+    <button type="submit" class="btn btn--primary btn--block">Submit Application</button>
+    <p class="demo" role="status" aria-live="polite" hidden></p>
+  </form>
+</dialog>
 </main>
 <footer class="ftr">
   <div class="wrap ftr__grid">

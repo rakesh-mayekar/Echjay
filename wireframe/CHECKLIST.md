@@ -40,6 +40,14 @@ Source of truth: *Website Content.pdf*. Pending items appear on the pages in a d
 7. **"What Sets Us Apart":** the sheet suggests icons or photographs. The wireframe shows small icon placeholders; choose one approach for visual design.
 8. **Facilities gallery** is optional and can be removed if no photography is available.
 
+## C2. Layout decisions added in the design review
+
+1. **Join Echjay** shows three **sample listings** (Sample role 01–03) so the client can review the openings layout and the Apply flow: "Apply Now" opens the application form with the role filled in. These are not real vacancies; the list is replaced by actual roles once supplied. "Submit Your CV" below covers future openings.
+2. **Awards & Recognition** has a featured award, a filter (Trophies & Awards / Certificates of Appreciation) and template slots for each type. Needed for each item: title, organisation, year, type and photo. ISO, IATF and other certifications stay on the Quality page, linked from Awards.
+3. **Enquire** now has contact details by department (Sales & product enquiries, Careers, General, Business hours), a map and four location cards (Head Office, Plant 1 Rajkot, Plant 2 Jiyana, Crown Wheel & Pinion Division Pune). Needed: addresses, phone numbers, emails, hours, map links and the Head Office city. Confirm whether Palanpur (sister company) should appear here.
+4. **About > Sustainability**: "Our Sustainability Journey" is shown as a year / initiative / detail table, so it reads differently from the company milestone timeline above it.
+5. **Life at Echjay** uses sheet content only: People & Teamwork value, workforce and family-leadership figures, core values and the CSR / H.J. Doshi Hospital link. Culture themes and the page intro are still pending.
+
 ## D. Notes on the source sheet
 
 - Several Facilities paragraphs in the sheet end with "echjayindustries.com" or "echjayindustries.com+1". These look like research citations, so they were left out of the page copy.

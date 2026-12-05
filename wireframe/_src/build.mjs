@@ -14,7 +14,7 @@ const paras = (arr) => arr.map((t) => `<p>${t}</p>`).join('');
 
 // ---------- components ----------
 /** Flat grey media placeholder with a thin diagonal cross and a label. */
-const ph = (label, ratio = '16/9', cls = '') => `<div class="ph ${cls}" style="aspect-ratio:${ratio}" role="img" aria-label="${esc(label)} placeholder"><svg class="ph__x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></svg><span class="ph__label">${esc(label)}</span></div>`;
+const ph = (label, ratio = '16/9', cls = '') => `<div class="ph ${cls}" style="aspect-ratio:${ratio}" role="img" aria-label="${esc(label)} placeholder"><svg class="ph__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17.5 4.5-4.5 3.5 3.5 3-3 5 4.5"/></svg><span class="ph__label">${esc(label)}</span></div>`;
 const chev = '<svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 const arrow = '<span class="arr" aria-hidden="true">→</span>';
 const link = (r, href, text) => `<a class="tlink" href="${r}${href}">${text} ${arrow}</a>`;
@@ -129,6 +129,14 @@ ${footer(r)}
   writeFileSync(out, html);
 }
 
+/** Stats row without boxes: [[figure, label]] */
+const stats = (arr, cls = '') => `<dl class="stats ${cls}">${arr.map(([n, l]) => `<div><dt>${n ?? P('pending')}</dt><dd>${l}</dd></div>`).join('')}</dl>`;
+/** Capability cards with image, used where capabilities need presence (Sectors Overview). */
+const capCards = (r) => `<ul class="capcards">${D.capabilities.map((c) => `<li><a href="${r}facilities.html#${c.key}">${ph('Capability Image', '4/3')}<span class="capcards__l">${c.letter}</span><h3>${c.name}</h3><p>${first(c.intro)}</p><span class="tlink" aria-hidden="true">View ${arrow}</span></a></li>`).join('')}</ul>`;
+/** Numbered list rows with hairlines: [[title, html]] */
+const nlist = (items, cls = '') => `<ol class="nlist ${cls}">${items.map(([t, d], i) => `<li><span class="nlist__n">${String(i + 1).padStart(2, '0')}</span><h3>${t}</h3><div class="nlist__d">${d}</div></li>`).join('')}</ol>`;
+const first = (t) => (t.match(/^.*?\.(?=\s|$)/) || [t])[0];
+
 // ================= PAGES =================
 const auto = D.products.filter((p) => p.sectors.includes('automotive'));
 const non = D.products.filter((p) => p.sectors.includes('non-automotive'));
@@ -174,17 +182,23 @@ ${masterBanner([
   </div>
 </section>
 
-<section class="sec sec--alt">
-  <div class="wrap duo duo--wide">
-    <div>${ph('Facility Image', '16/10')}<h2 class="mt">Facilities</h2><p>${D.facilities.paras[0]}</p>${link('', 'facilities.html', 'View Facilities')}</div>
-    <div>${ph('Inspection Image', '16/10')}<h2 class="mt">Quality</h2><p>${D.capabilities[4].intro.split('. ')[0]}.</p>${link('', 'quality.html', 'View Quality')}</div>
+<section class="sec">
+  <div class="wrap">
+    <div class="sec__head"><h2>Facilities &amp; Quality</h2></div>
+    <div class="duo duo--cards">
+      <a class="fcard" href="facilities.html">${ph('Facility Image', '16/10')}<div class="fcard__body"><h3>Facilities</h3><p>${D.facilities.paras[0]}</p><span class="tlink" aria-hidden="true">View Facilities ${arrow}</span></div></a>
+      <a class="fcard" href="quality.html">${ph('Inspection Image', '16/10')}<div class="fcard__body"><h3>Quality</h3><p>${first(D.capabilities[4].intro)}</p><span class="tlink" aria-hidden="true">View Quality ${arrow}</span></div></a>
+    </div>
   </div>
 </section>
 
-<section class="sec sec--tight">
-  <div class="wrap duo">
-    <a class="mini" href="life-at-echjay.html">${ph('Team Image', '3/2')}<div><h3>Life at Echjay</h3><p>${L('Lorem ipsum dolor sit amet, consectetur.')}</p><span class="tlink" aria-hidden="true">Careers ${arrow}</span></div></a>
-    <a class="mini" href="awards.html">${ph('Award Image', '3/2')}<div><h3>Awards &amp; Recognition</h3><p>${L('Lorem ipsum dolor sit amet, consectetur.')}</p><span class="tlink" aria-hidden="true">View Awards ${arrow}</span></div></a>
+<section class="sec sec--surface">
+  <div class="wrap">
+    <div class="sec__head"><h2>Careers &amp; Recognition</h2></div>
+    <div class="duo">
+      <a class="mini" href="life-at-echjay.html">${ph('Team Image', '3/2')}<div><h3>Life at Echjay</h3><p>${L('Lorem ipsum dolor sit amet, consectetur.')}</p><span class="tlink" aria-hidden="true">Careers ${arrow}</span></div></a>
+      <a class="mini" href="awards.html">${ph('Award Image', '3/2')}<div><h3>Awards &amp; Recognition</h3><p>${L('Lorem ipsum dolor sit amet, consectetur.')}</p><span class="tlink" aria-hidden="true">View Awards ${arrow}</span></div></a>
+    </div>
   </div>
 </section>
 ${enquiryCta('')}` });
@@ -194,7 +208,7 @@ const aboutNav = [['glance', 'At a Glance'], ['vision', 'Vision, Mission & Value
 page({ file: 'about.html', active: 'about', title: 'About Echjay', body: `
 ${crumbs('', [['About Echjay', '']])}
 ${pageHead('About Echjay', `<p>${D.glance.headline}</p>`, ph('Page Banner Image', 'auto'))}
-<nav class="subnav" aria-label="On this page"><div class="wrap"><ul>${aboutNav.map(([id, t], i) => `<li><a href="#${id}">0${i + 1} ${t}</a></li>`).join('')}</ul></div></nav>
+<nav class="subnav subnav--center" aria-label="On this page"><div class="wrap"><ul>${aboutNav.map(([id, t], i) => `<li><a href="#${id}">0${i + 1} ${t}</a></li>`).join('')}</ul></div></nav>
 
 <section class="sec" id="glance">
   <div class="wrap">
@@ -204,7 +218,7 @@ ${pageHead('About Echjay', `<p>${D.glance.headline}</p>`, ph('Page Banner Image'
       <div class="prose">${paras(D.glance.paras)}</div>
     </div>
     <h3 class="small-h">Echjay in Numbers</h3>
-    ${figures(D.numbers, 'figs--6')}
+    ${stats(D.numbers, 'stats--6')}
     ${asteriskNote}
     <h3 class="small-h">What Sets Us Apart</h3>
     <ul class="grid3 tiles">${D.apart.map(([t, d]) => `<li><span class="icon-ph" aria-hidden="true"></span><h4>${t}</h4><p>${d}</p></li>`).join('')}</ul>
@@ -218,9 +232,12 @@ ${pageHead('About Echjay', `<p>${D.glance.headline}</p>`, ph('Page Banner Image'
 <section class="sec sec--alt" id="vision">
   <div class="wrap">
     <p class="kicker">02 Vision, Mission &amp; Core Values</p>
-    <div class="duo">
-      <div><h2>Our Vision</h2><p class="lead">${D.vision}</p></div>
-      <div><h2>Our Mission</h2><p class="lead">${D.mission}</p></div>
+    <div class="callout">
+      ${ph('Vision Image', 'auto', 'callout__ph')}
+      <div class="callout__panel">
+        <div><h2>Our Vision</h2><p class="lead">${D.vision}</p></div>
+        <div><h2>Our Mission</h2><p>${D.mission}</p></div>
+      </div>
     </div>
     <h3 class="small-h">Our Core Values</h3>
     <p>${D.valuesIntro}</p>
@@ -242,8 +259,8 @@ ${pageHead('About Echjay', `<p>${D.glance.headline}</p>`, ph('Page Banner Image'
   <div class="wrap">
     <p class="kicker">04 Our Journey &amp; Timeline</p>
     <div class="split split--text"><h2>${D.journeyIntro.title}</h2><div class="prose">${paras(D.journeyIntro.paras)}</div></div>
-    <h3 class="small-h">Our Milestones</h3>
-    <ol class="timeline">${D.milestones.map(([y, t, d, flag]) => `<li><span class="timeline__y">${y}</span><div><h4>${t}</h4><p>${d}</p>${flag ? `<p class="note">${P(flag)}</p>` : ''}</div></li>`).join('')}</ol>
+    <div class="htl__head"><h3 class="small-h">Our Milestones</h3><div class="htl__nav" data-htl-nav><button type="button" data-prev aria-label="Earlier milestones">←</button><button type="button" data-next aria-label="Later milestones">→</button></div></div>
+    <ol class="htl" data-htl tabindex="0" aria-label="Our milestones, scrolls sideways">${D.milestones.map(([y, t, d, flag]) => `<li><span class="htl__y">${y}</span><span class="htl__dot" aria-hidden="true"></span><h4>${t}</h4><p>${d}</p>${flag ? `<p class="note">${P(flag)}</p>` : ''}</li>`).join('')}</ol>
   </div>
 </section>
 
@@ -251,12 +268,12 @@ ${pageHead('About Echjay', `<p>${D.glance.headline}</p>`, ph('Page Banner Image'
   <div class="wrap">
     <p class="kicker">05 Sustainability</p>
     <div class="split split--text"><h2>${D.sustainability.title}</h2><div class="prose">${paras(D.sustainability.paras)}</div></div>
-    ${figures(D.sustainability.figures, 'figs--4')}
+    ${stats(D.sustainability.figures, 'stats--4')}
     ${asteriskNote}
     <h3 class="small-h">Our Sustainability Initiatives</h3>
-    <ul class="duo tiles">${D.sustainability.initiatives.map(([t, ps]) => `<li><h4>${t}</h4>${paras(ps)}</li>`).join('')}</ul>
+    ${nlist(D.sustainability.initiatives.map(([t, ps]) => [t, paras(ps)]))}
     <h3 class="small-h">Our Sustainability Journey</h3>
-    <ol class="timeline">${D.sustainability.timeline.map(([y, t, d]) => `<li><span class="timeline__y">${y}</span><div><h4>${t}</h4><p>${d}</p></div></li>`).join('')}</ol>
+    <table class="mtable"><caption class="visually-hidden">Sustainability milestones by year</caption><thead><tr><th scope="col">Year</th><th scope="col">Initiative</th><th scope="col">Detail</th></tr></thead><tbody>${D.sustainability.timeline.map(([y, t, d]) => `<tr><td class="mtable__y">${y}</td><th scope="row">${t}</th><td>${d}</td></tr>`).join('')}</tbody></table>
   </div>
 </section>
 
@@ -268,7 +285,7 @@ ${pageHead('About Echjay', `<p>${D.glance.headline}</p>`, ph('Page Banner Image'
       ${ph('Hospital Image', '4/3')}
       <div><p class="small-h">${D.csr.trust}</p><h3>${D.csr.trustTitle}</h3><div class="prose">${paras(D.csr.trustParas)}</div></div>
     </div>
-    ${figures(D.csr.figures, 'figs--4')}
+    ${stats(D.csr.figures, 'stats--4')}
   </div>
 </section>
 ${enquiryCta('')}` });
@@ -287,7 +304,7 @@ ${pageHead('Sectors Overview', paras(D.sectorOverview), ph('Page Banner Image', 
   <div class="wrap">
     <div class="sec__head"><h2>Capabilities</h2>${link('', 'facilities.html', 'View Facilities')}</div>
     <p class="lead">${D.facilities.capTitle}</p>
-    ${capNav('')}
+    ${capCards('')}
   </div>
 </section>
 <section class="sec" id="emerging">
@@ -307,8 +324,10 @@ ${crumbs('', [['Sectors & Capabilities', 'sectors.html'], ['Automotive', '']])}
 ${pageHead(D.automotive.title, `<p>${D.automotive.intro}</p>`, ph('Page Banner Image', 'auto'))}
 <section class="sec">
   <div class="wrap">
-    <h2>Applications</h2>
-    <ul class="grid3 tiles tiles--lined">${D.automotive.classes.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ul>
+    <div class="split apps-split">
+      ${ph('Application Image: commercial vehicles', '4/3')}
+      <div><h2>Applications</h2>${nlist(D.automotive.classes.map(([t, d]) => [t, `<p>${d}</p>`]), 'nlist--compact')}</div>
+    </div>
   </div>
 </section>
 <section class="sec sec--alt">
@@ -400,8 +419,8 @@ ${crumbs(r, [['Products', 'products.html'], [p.name, '']])}
 page({ file: 'facilities.html', active: 'facilities', title: 'Facilities', body: `
 ${crumbs('', [['Facilities', '']])}
 ${pageHead('Facilities Overview', `<p>${D.facilities.title}</p>`, ph('Page Banner Image: facility', 'auto'))}
-<nav class="subnav" aria-label="On this page"><div class="wrap"><ul><li><a href="#overview">Overview</a></li><li><a href="#plants">Plant Locations</a></li>${D.capabilities.map((c) => `<li><a href="#${c.key}">${c.letter}. ${c.name}</a></li>`).join('')}<li><a href="#gallery">Gallery</a></li></ul></div></nav>
-<section class="sec" id="overview"><div class="wrap"><div class="split split--text"><h2>${D.facilities.title}</h2><div class="prose">${paras(D.facilities.paras)}</div></div>${figures(D.facilities.figures, 'figs--4')}</div></section>
+<nav class="subnav" aria-label="On this page"><div class="wrap"><ul><li><a href="#overview">Overview</a></li><li><a href="#plants">Plant Locations</a></li><li><a href="#capabilities">Capabilities</a></li><li><a href="#gallery">Gallery</a></li></ul></div></nav>
+<section class="sec" id="overview"><div class="wrap"><div class="split split--text"><h2>${D.facilities.title}</h2><div class="prose">${paras(D.facilities.paras)}</div></div>${stats(D.facilities.figures, 'stats--4')}</div></section>
 <section class="sec sec--alt" id="plants">
   <div class="wrap">
     <p class="kicker">Plant Locations</p>
@@ -471,56 +490,94 @@ ${pageHead('Quality', `<p>${D.capabilities[4].intro}</p>`, ph('Page Banner Image
 </section>
 ${enquiryCta('')}` });
 
-// LIFE AT ECHJAY
+// LIFE AT ECHJAY (company content from the sheet; culture themes pending)
 page({ file: 'life-at-echjay.html', active: 'life', title: 'Life at Echjay', body: `
 ${crumbs('', [['Careers', 'life-at-echjay.html'], ['Life at Echjay', '']])}
-${pageHead('Life at Echjay', `<p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.')}</p><div class="actions">${btn('', 'join-echjay.html', 'Join Echjay')}</div>`, ph('Page Banner Image: team', 'auto'))}
-<section class="sec sec--flush">
-  <div class="wrap mosaic">${ph('Team Image', '4/3', 'm-a')}${ph('Workplace Image', '1/1', 'm-b')}${ph('Training Image', '1/1', 'm-c')}</div>
+${pageHead('Life at Echjay', `<p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.')}</p><div class="actions">${btn('', 'join-echjay.html', 'View Openings')}</div>`, ph('Page Banner Image: team', 'auto'))}
+<section class="sec">
+  <div class="wrap">
+    <div class="split split--text"><h2>Our People</h2><div class="prose"><p>${D.values[4][1]}</p></div></div>
+    ${stats([D.numbers[2], D.numbers[1], D.numbers[0]], 'stats--3')}
+    <div class="mosaic mt-xl">${ph('Team Image', '4/3', 'm-a')}${ph('Workplace Image', '1/1', 'm-b')}${ph('Training Image', '1/1', 'm-c')}</div>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap">
+    <div class="split split--text"><h2>What Guides Us</h2><div class="prose"><p>${D.valuesIntro}</p></div></div>
+    <ul class="vlist">${D.values.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ul>
+  </div>
 </section>
 <section class="sec">
   <div class="wrap">
     <h2>Working at Echjay</h2>
     <p class="note">Up to three themes, once supplied by the client.</p>
-    <ul class="grid3 tiles tiles--lined">${[1, 2, 3].map(() => `<li><h3>${P('Theme title pending')}</h3><p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')}</p></li>`).join('')}</ul>
+    <ul class="grid3 tiles">${[1, 2, 3].map(() => `<li><h3>${P('Theme title pending')}</h3><p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')}</p></li>`).join('')}</ul>
   </div>
 </section>
-<section class="sec sec--alt sec--tight"><div class="wrap cta"><div><h2>Join Echjay</h2><p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')}</p></div><div class="cta__act">${btn('', 'join-echjay.html', 'View Openings')}</div></div></section>` });
+<section class="sec">
+  <div class="wrap split">
+    ${ph('Hospital Image', '4/3')}
+    <div><h2>${D.csr.title}</h2><p>${D.csr.paras[1]}</p><p>${D.csr.trustParas[0]}</p>${link('', 'about.html#csr', 'Corporate Social Responsibility')}</div>
+  </div>
+</section>
+<section class="sec sec--surface sec--tight"><div class="wrap cta"><div><h2>Join Echjay</h2><p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')}</p></div><div class="cta__act">${btn('', 'join-echjay.html', 'View Openings')}</div></div></section>` });
 
-// JOIN ECHJAY
+// JOIN ECHJAY (sample listings for layout review; real vacancies to be supplied)
+const sampleRoles = [1, 2, 3].map((n) => ({ id: `role-${n}`, title: `Sample role 0${n}` }));
 page({ file: 'join-echjay.html', active: 'join', title: 'Join Echjay', body: `
 ${crumbs('', [['Careers', 'life-at-echjay.html'], ['Join Echjay', '']])}
 ${pageHead('Join Echjay', `<p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.')}</p>`)}
 <section class="sec sec--flush">
-  <div class="wrap join">
-    <div>
-      <h2>Current Openings</h2>
-      <div class="empty"><h3>No vacancies are listed at the moment</h3><p>Roles will appear here when supplied. You can still send your CV using the form.</p></div>
-      <p class="note mt">Layout when vacancies exist (shown for review, not a real role):</p>
-      <details class="role"><summary><span><strong>${P('Role title')}</strong></span><span>${P('Department')}</span><span>${P('Location')}</span>${chev}</summary><div class="role__body"><p>${L()}</p><a class="btn btn--secondary" href="#apply">Apply</a></div></details>
-    </div>
-    <form class="form" id="apply" data-demo-form novalidate>
-      <h2>Apply</h2>
-      <div class="field"><label for="a-name">Full name</label><input id="a-name" name="name" required autocomplete="name"><p class="err" aria-live="polite"></p></div>
-      <div class="field"><label for="a-email">Email</label><input id="a-email" name="email" type="email" required autocomplete="email"><p class="err" aria-live="polite"></p></div>
-      <div class="field"><label for="a-phone">Phone</label><input id="a-phone" name="phone" type="tel" autocomplete="tel"><p class="err"></p></div>
-      <div class="field"><label for="a-role">Role applied for</label><input id="a-role" name="role"><p class="err"></p></div>
-      <div class="field"><span class="label">CV</span><div class="upload" aria-label="CV upload placeholder">Upload CV (placeholder, no file is uploaded)</div></div>
-      <button type="submit" class="btn btn--primary">Apply</button>
-      <p class="demo" role="status" aria-live="polite" hidden></p>
-    </form>
+  <div class="wrap">
+    <div class="sec__head"><h2>Current Openings</h2><p class="count">${sampleRoles.length} openings</p></div>
+    <p class="note">Sample listings for layout review only. Real vacancies (title, department, location, details) to be supplied by Echjay.</p>
+    <ul class="roles">${sampleRoles.map((r) => `<li><details class="role"><summary><span class="role__title">${r.title} ${P('Role title')}</span><span>${P('Department')}</span><span>${P('Location')}</span><span class="role__more">Details ${chev}</span></summary>
+      <div class="role__body"><p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.')}</p><ul class="bullets"><li>${L('Responsibility lorem ipsum dolor sit amet')}</li><li>${L('Requirement lorem ipsum dolor sit amet')}</li></ul></div></details>
+      <button type="button" class="btn btn--primary role__apply" data-apply="${r.title}">Apply Now</button></li>`).join('')}</ul>
   </div>
-</section>` });
+</section>
+<section class="sec sec--surface">
+  <div class="wrap cta">
+    <div><h2>Don't see a suitable role?</h2><p>Send your CV and we will consider you for future openings.</p></div>
+    <div class="cta__act"><button type="button" class="btn btn--primary" data-apply="General application (future openings)">Submit Your CV</button></div>
+  </div>
+</section>
+<dialog class="modal" id="apply-dialog" aria-labelledby="apply-title">
+  <form class="form" data-demo-form novalidate>
+    <div class="modal__head"><h2 id="apply-title">Apply</h2><button type="button" class="modal__x" data-close aria-label="Close">×</button></div>
+    <div class="field"><label for="a-role">Role</label><input id="a-role" name="role" readonly></div>
+    <div class="field"><label for="a-name">Full name</label><input id="a-name" name="name" required autocomplete="name"><p class="err" aria-live="polite"></p></div>
+    <div class="field"><label for="a-email">Email</label><input id="a-email" name="email" type="email" required autocomplete="email"><p class="err" aria-live="polite"></p></div>
+    <div class="field"><label for="a-phone">Phone</label><input id="a-phone" name="phone" type="tel" autocomplete="tel"><p class="err"></p></div>
+    <div class="field"><span class="label">CV</span><div class="upload">Upload CV (placeholder, no file is uploaded)</div></div>
+    <button type="submit" class="btn btn--primary btn--block">Submit Application</button>
+    <p class="demo" role="status" aria-live="polite" hidden></p>
+  </form>
+</dialog>` });
 
-// AWARDS
+// AWARDS (template slots; awards not supplied yet)
+const awardSlots = [['trophy', 'Trophy Image', '4/5'], ['trophy', 'Trophy Image', '4/5'], ['trophy', 'Trophy Image', '4/5'], ['trophy', 'Trophy Image', '4/5'],
+  ['certificate', 'Certificate of Appreciation', '4/3'], ['certificate', 'Certificate of Appreciation', '4/3'], ['certificate', 'Certificate of Appreciation', '4/3']];
 page({ file: 'awards.html', active: 'awards', title: 'Awards & Recognition', body: `
 ${crumbs('', [['Awards & Recognition', '']])}
 ${pageHead('Awards &amp; Recognition', `<p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod.')}</p>`)}
 <section class="sec sec--flush">
-  <div class="wrap">
-    <p class="note">Template slots. One card per supplied award; no awards are listed until supplied. Year filter only if there are enough entries.</p>
-    <ul class="grid4 awards">${[1, 2, 3, 4].map(() => `<li>${ph('Award Image', '4/5')}<h2 class="award__t">${P('Award title')}</h2><p>${P('Awarding organisation')}, ${P('Year')}</p></li>`).join('')}</ul>
+  <div class="wrap split">
+    ${ph('Award Image: featured', '4/3')}
+    <div><p class="kicker">Featured</p><h2>${P('Award title')}</h2><p class="meta">${P('Awarding organisation')}, ${P('Year')}</p><p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.')}</p></div>
   </div>
+</section>
+<section class="sec">
+  <div class="wrap" data-awards>
+    <div class="sec__head"><h2>All Recognition</h2>
+      <div class="chips chips--filter" role="group" aria-label="Filter by type"><button type="button" aria-pressed="true" data-type="">All</button><button type="button" aria-pressed="false" data-type="trophy">Trophies &amp; Awards</button><button type="button" aria-pressed="false" data-type="certificate">Certificates of Appreciation</button></div>
+    </div>
+    <p class="note">Template slots. One card per supplied item; titles, organisations, years and count pending.</p>
+    <ul class="grid4 awards">${awardSlots.map(([t, label, ratio]) => `<li data-type="${t}">${ph(label, ratio)}<h3 class="award__t">${P('Title')}</h3><p class="award__meta">${t === 'trophy' ? 'Trophy' : 'Certificate'}</p><p>${P('Organisation')}, ${P('Year')}</p></li>`).join('')}</ul>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap cta cta--plain"><div><h2>Certifications</h2><p>ISO, IATF and other quality certifications are listed on the Quality page.</p></div><div class="cta__act">${btn('', 'quality.html#certifications', 'View Certifications', 'secondary')}</div></div>
 </section>
 ${enquiryCta('')}` });
 
@@ -541,7 +598,22 @@ ${pageHead('Enquire', `<p>${L('Lorem ipsum dolor sit amet, consectetur adipiscin
       <button type="submit" class="btn btn--primary">Send Enquiry</button>
       <p class="demo" role="status" aria-live="polite" hidden></p>
     </form>
-    <aside class="contact-box"><h2>Contact</h2><address>${P('Head office address pending')}<br>${P('Plant address pending')}<br>${P('Phone pending')}<br>${P('Email pending')}</address></aside>
+    <aside class="contact-box">
+      <h2>Contact Details</h2>
+      <dl class="cdl">
+        <div><dt>Sales &amp; product enquiries</dt><dd>${P('Email pending')}<br>${P('Phone pending')}</dd></div>
+        <div><dt>Careers</dt><dd>${P('Email pending')}</dd></div>
+        <div><dt>General</dt><dd>${P('Email pending')}<br>${P('Phone pending')}</dd></div>
+        <div><dt>Business hours</dt><dd>${P('Hours pending')}</dd></div>
+      </dl>
+    </aside>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap">
+    <div class="sec__head"><h2>Our Locations</h2></div>
+    ${ph('Map', '21/7', 'map-ph')}
+    <ul class="locs">${[['Head Office', P('City pending')], ['Plant 1', 'Rajkot, Gujarat'], ['Plant 2', 'Jiyana, Gujarat'], ['Crown Wheel &amp; Pinion Division', 'Pune, Maharashtra']].map(([n, c]) => `<li><h3>${n}</h3><p class="meta">${c}</p><address>${P('Address pending')}<br>${P('Phone pending')}</address><span class="tlink tlink--off">Get directions ${P('map link pending')}</span></li>`).join('')}</ul>
   </div>
 </section>
 <script type="application/json" id="products-data">${JSON.stringify(Object.fromEntries(D.products.map((p) => [p.slug, { name: p.name, sector: p.sectors[0] }])))}</script>` });

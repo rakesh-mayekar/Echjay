@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enquire | Echjay wireframe</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/wf.css">
+<script src="js/wf.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wf-bar">Wireframe for structure approval. Not final design. <a href="sitemap.html">Page index</a></div>
+<header class="hdr" data-hdr>
+  <div class="wrap hdr__in">
+    <a class="wordmark" href="index.html" aria-label="Echjay home">ECHJAY</a>
+    <nav class="nav" aria-label="Main"><ul><li><a class="nav-a" href="about.html">About</a></li><li class="dd"><button type="button" class="nav-a" aria-expanded="false" aria-controls="dd-sectors">Sectors & Capabilities <svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+        <ul class="dd__menu" id="dd-sectors"><li><a href="sectors.html">Sectors Overview</a></li><li><a href="automotive.html">Automotive</a></li><li><a href="non-automotive.html">Non-Automotive</a></li></ul></li><li><a class="nav-a" href="products.html">Products</a></li><li><a class="nav-a" href="facilities.html">Facilities</a></li><li><a class="nav-a" href="quality.html">Quality</a></li><li class="dd"><button type="button" class="nav-a" aria-expanded="false" aria-controls="dd-careers">Careers <svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+        <ul class="dd__menu" id="dd-careers"><li><a href="life-at-echjay.html">Life at Echjay</a></li><li><a href="join-echjay.html">Join Echjay</a></li></ul></li><li><a class="nav-a" href="awards.html">Awards & Recognition</a></li></ul></nav>
+    <a class="btn btn--primary hdr__cta" href="enquire.html">Enquire <span class="btn__arr" aria-hidden="true">→</span></a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="drawer">Menu</button>
+  </div>
+  <div class="drawer" id="drawer" hidden>
+    <nav aria-label="Mobile"><ul class="drawer__list"><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><details><summary>Sectors & Capabilities <svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><ul><li><a href="sectors.html">Sectors Overview</a></li><li><a href="automotive.html">Automotive</a></li><li><a href="non-automotive.html">Non-Automotive</a></li></ul></details></li><li><a href="products.html">Products</a></li><li><a href="facilities.html">Facilities</a></li><li><a href="quality.html">Quality</a></li><li><details><summary>Careers <svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><ul><li><a href="life-at-echjay.html">Life at Echjay</a></li><li><a href="join-echjay.html">Join Echjay</a></li></ul></details></li><li><a href="awards.html">Awards & Recognition</a></li></ul></nav>
+    <a class="btn btn--primary btn--block" href="enquire.html">Enquire</a>
+  </div>
+</header>
+<main id="main">
+
+<nav class="crumbs wrap" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><span aria-current="page">Enquire</span></li></ol></nav>
+<section class="phead phead--band"><div class="wrap"><h1>Enquire</h1><div class="lead"><p><span class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</span></p></div></div></section>
+<section class="sec sec--flush">
+  <div class="wrap join">
+    <form class="form" data-demo-form novalidate>
+      <div class="field field--ref" data-ref hidden><label for="e-ref">Product reference</label><input id="e-ref" name="product" readonly><a class="tlink" data-ref-link href="products.html">View product <span class="arr" aria-hidden="true">→</span></a></div>
+      <div class="field"><label for="e-name">Name</label><input id="e-name" name="name" required autocomplete="name"><p class="err" aria-live="polite"></p></div>
+      <div class="field"><label for="e-co">Company</label><input id="e-co" name="company" required autocomplete="organization"><p class="err" aria-live="polite"></p></div>
+      <div class="field"><label for="e-email">Email</label><input id="e-email" name="email" type="email" required autocomplete="email"><p class="err" aria-live="polite"></p></div>
+      <div class="field"><label for="e-phone">Phone</label><input id="e-phone" name="phone" type="tel" autocomplete="tel"><p class="err"></p></div>
+      <div class="field"><label for="e-sector">Sector</label><select id="e-sector" name="sector"><option value="">Select</option><option value="automotive">Automotive</option><option value="non-automotive">Non-Automotive</option><option value="emerging">New & Emerging</option></select></div>
+      <div class="field"><label for="e-msg">Requirement</label><textarea id="e-msg" name="message" rows="5" required></textarea><p class="err" aria-live="polite"></p></div>
+      <button type="submit" class="btn btn--primary">Send Enquiry</button>
+      <p class="demo" role="status" aria-live="polite" hidden></p>
+    </form>
+    <aside class="contact-box"><h2>Contact</h2><address><span class="tbc">[Head office address pending]</span><br><span class="tbc">[Plant address pending]</span><br><span class="tbc">[Phone pending]</span><br><span class="tbc">[Email pending]</span></address></aside>
+  </div>
+</section>
+<script type="application/json" id="products-data">{"crown-wheels-and-pinions":{"name":"Crown Wheels & Pinions","sector":"automotive"},"transmission-gears-and-shafts":{"name":"Transmission Gears & Shafts","sector":"automotive"},"spindles-and-axle-yokes":{"name":"Spindles & Axle Yokes","sector":"automotive"},"bull-gears-and-bull-shafts":{"name":"Bull Gears & Bull Shafts","sector":"automotive"},"hubs-and-sleeves":{"name":"Hubs & Sleeves","sector":"automotive"},"clutch-body-rings":{"name":"Clutch Body Rings","sector":"automotive"},"input-and-output-shafts":{"name":"Input & Output Shafts","sector":"automotive"},"laser-welded-components":{"name":"Laser-Welded Components","sector":"automotive"},"rings-and-flanges":{"name":"Rings & Flanges","sector":"non-automotive"},"railway-tyres":{"name":"Railway Tyres","sector":"non-automotive"},"legs-and-cones":{"name":"Legs & Cones","sector":"non-automotive"},"nozzles-and-tube-sheets":{"name":"Nozzles & Tube Sheets","sector":"non-automotive"},"valves-and-couplings":{"name":"Valves & Couplings","sector":"non-automotive"},"exhaust-flanges":{"name":"Exhaust Flanges","sector":"non-automotive"},"custom-industrial-forgings":{"name":"Custom Industrial Forgings","sector":"non-automotive"},"motor-shafts":{"name":"Motor Shafts","sector":"emerging"},"input-disconnect-shafts":{"name":"Input Disconnect Shafts","sector":"emerging"},"fully-finished-output-shafts":{"name":"Fully Finished Output Shafts","sector":"emerging"},"precision-machined-powertrain-components":{"name":"Precision-Machined Powertrain Components","sector":"emerging"}}</script>
+</main>
+<footer class="ftr">
+  <div class="wrap ftr__grid">
+    <div class="ftr__brand"><a class="wordmark" href="index.html" aria-label="Echjay home">ECHJAY</a><p>Echjay Industries Pvt. Ltd.</p></div>
+    <div><h2 class="ftr__h">Company</h2><ul><li><a href="about.html">About Echjay</a></li><li><a href="facilities.html">Facilities</a></li><li><a href="quality.html">Quality</a></li><li><a href="awards.html">Awards & Recognition</a></li></ul></div>
+    <div><h2 class="ftr__h">Sectors & Products</h2><ul><li><a href="sectors.html">Sectors Overview</a></li><li><a href="automotive.html">Automotive</a></li><li><a href="non-automotive.html">Non-Automotive</a></li><li><a href="products.html">Products</a></li></ul></div>
+    <div><h2 class="ftr__h">Careers</h2><ul><li><a href="life-at-echjay.html">Life at Echjay</a></li><li><a href="join-echjay.html">Join Echjay</a></li><li><a href="enquire.html">Enquire</a></li></ul></div>
+    <div><h2 class="ftr__h">Contact</h2><address><span class="tbc">[Head office address pending]</span><br><span class="tbc">[Plant address pending]</span><br><span class="tbc">[Phone pending]</span><br><span class="tbc">[Email pending]</span></address></div>
+  </div>
+  <div class="wrap ftr__base"><p>© <span class="tbc">[Year]</span> Echjay Industries Pvt. Ltd.</p><p><span class="tbc">[Legal links pending]</span></p><p><a href="sitemap.html">Page index</a></p></div>
+</footer>
+</body>
+</html>

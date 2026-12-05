@@ -1,0 +1,28 @@
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.75rem; --text-3xl: 2.25rem;
+  --text-display-s: clamp(2.25rem, 3vw + 1rem, 3.5rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.5rem);
+  --text-section: clamp(1.875rem, 1.8vw + 1rem, 2.75rem); --text-title: clamp(1.25rem, 0.6vw + 1rem, 1.5rem); --text-lead: clamp(1.0625rem, 0.3vw + 1rem, 1.25rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(50% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1360px; --gutter: 48px; --gap-columns: 32px; --section-gap-s: 72px; --section-gap: 112px; --section-gap-l: 144px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* Brand: navy #071C35 and cyan #70C6D8 from echjayindustries.com, converted to OKLCH */
+  --color-paper: oklch(98.6% 0.003 230); --color-paper-2: oklch(95.6% 0.006 235); --color-paper-3: oklch(91.5% 0.009 235);
+  --color-ink: oklch(22% 0.045 257); --color-ink-2: oklch(35% 0.03 255); --color-muted: oklch(47% 0.022 250);
+  --color-rule: oklch(86% 0.012 240);
+  --color-accent: oklch(77.5% 0.085 213); --color-accent-ink: oklch(22% 0.055 257); --color-focus: oklch(52% 0.15 225);
+  --color-accent-deep: oklch(47% 0.09 222);
+  --color-field: oklch(21% 0.05 257); --color-field-2: oklch(26% 0.05 257);
+  --color-on-field: oklch(96% 0.008 230); --color-on-field-muted: oklch(80% 0.02 240); --color-rule-dark: oklch(37% 0.04 255);
+  --color-scrim: oklch(15% 0.04 257);
+  --color-white: oklch(100% 0 0);
+
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif; --font-body: "Archivo", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
+  --stretch-display: 80%;
+  --radius-card: 2px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: 0 1px 2px oklch(20% 0.02 257 / 0.06);
+  --tracking-display: -0.01em;
+  --header-utility: 36px; --header-main: 80px;
+}

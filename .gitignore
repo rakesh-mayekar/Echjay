@@ -1,0 +1,6 @@
+# test screenshots and lint logs
+.hallmark/
+# macOS
+.DS_Store
+# dependencies
+node_modules/

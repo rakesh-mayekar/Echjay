@@ -1,0 +1,46 @@
+# Echjay wireframe: content and decisions checklist
+
+To open the wireframe, start at `index.html` in a browser. `sitemap.html` lists every page for the walkthrough.
+Source of truth: *Website Content.pdf*. Pending items appear on the pages in a dashed box, `[like this]`. Grey text is Lorem ipsum.
+
+## A. Conflicts left pending (client to decide)
+
+| # | Item | Conflict |
+| --- | --- | --- |
+| A1 | Number of manufacturing facilities | The Facilities copy says "three" and the key figure shows "03", but the sheet's note says "we have 04 manufacturing facilities". Both the copy and the figure show `[pending]`. |
+| A2 | Does Palanpur Engineering & Fabrications count as an Echjay facility? | The sheet lists it under Plant Locations as a "sister company". The wireframe shows it with a "Sister company" tag. Confirm whether it belongs here and whether it is the 4th facility in A1. |
+| A3 | Jiyana plant year | Facilities says "Established in 2016"; the Journey timeline says 2018 ("Opening of an export-oriented manufacturing facility in Jiyana"). Both are flagged. Are these two different events, establishment and opening? |
+| A4 | Asterisked figures | Gears 300,000+, forging capacity 9,000 MT, shafts 500,000+ and 80% renewable energy carry `*` with no footnote. Supply the footnote text. |
+| A5 | Capacity figures across pages | 9,000 MT a month (Echjay in Numbers); 70,000 MT a year (Plant 1); 3,000 MT a month (Plant 2); 600 MT a month (Palanpur). Confirm which belong on public pages and that they are consistent. |
+| A6 | Non-Automotive product link | The sheet's note under "Explore Non-Automotive Products" says it should link to the *automotive* gallery. This looks like a copy error, so the wireframe links to the Non-Automotive filter. Please confirm. |
+
+## B. Content missing from the sheet
+
+1. **Quality page.** Approved Quality Policy wording, Quality Objectives and the QA & Management Systems text. The section headings follow the current site's structure ("Quality as it is"); the text is pending. The testing-facilities intro and list come from the sheet (Facilities, section E).
+2. **Certifications.** Certificate names, count and PDF files. Four template slots are shown.
+3. **Awards.** Title, awarding organisation, year and image for each award. Four template slots are shown and no items were invented.
+4. **Contact details.** Head office and plant addresses, phone numbers and email for the footer and Enquire page.
+5. **Legal.** Privacy policy and terms links, and the copyright year.
+6. **Products.** A description of up to two sentences, applications and specifications for each of the 19 product families. Also confirm the specification field list (Material, Weight range, Size range, Process, Finish are placeholders), and say whether datasheets exist.
+7. **Product categories.** Needed for the category filter. Only the sector filter works today.
+8. **Life at Echjay.** An introduction, up to three culture themes, and team, workplace and training photography.
+9. **Join Echjay.** An introduction and any current vacancies (title, department, location, details). Confirm that general CV submissions are welcome.
+10. **Short intros currently in Lorem ipsum.** Products page, Awards page, Enquire page, the enquiry band, and the Careers and Awards preview blocks on Home.
+11. **Leadership.** Designations for Nikita Doshi and Mihir Doshi ("to be shared"), plus portraits.
+12. **Media.** All imagery: hero, manufacturing, plant, product, inspection, hospital, application images and portraits.
+
+## C. Structure decisions to confirm
+
+1. **About** is one page with an in-page menu for the six sheet sections: 01 At a Glance, 02 Vision/Mission/Values, 03 Leadership, 04 Journey, 05 Sustainability, 06 CSR. Alternative: split it into sub-pages under the About dropdown.
+2. **New & Emerging** appears as a section on the Sectors Overview, not a separate page, as the scope requires. Its five products are in the catalogue under a "New & Emerging" sector filter.
+3. **Laser-Welded Components** appears in both the Automotive and the Emerging lists in the sheet. It is one product page tagged with both sectors.
+4. **Input & Output Shafts** (Automotive) and **Fully Finished Output Shafts** (Emerging) are separate products, as written. Confirm they are distinct.
+5. **Home proof points:** 50+ years, 3 generations and 2,000+ workforce, taken from "Echjay in Numbers".
+6. **Home Quality teaser** uses the first sentence of the sheet's Quality & Testing intro.
+7. **"What Sets Us Apart":** the sheet suggests icons or photographs. The wireframe shows small icon placeholders; choose one approach for visual design.
+8. **Facilities gallery** is optional and can be removed if no photography is available.
+
+## D. Notes on the source sheet
+
+- Several Facilities paragraphs in the sheet end with "echjayindustries.com" or "echjayindustries.com+1". These look like research citations, so they were left out of the page copy.
+- The sheet's page 18 is blank.

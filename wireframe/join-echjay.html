@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join Echjay | Echjay wireframe</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/wf.css">
+<script src="js/wf.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wf-bar">Wireframe for structure approval. Not final design. <a href="sitemap.html">Page index</a></div>
+<header class="hdr" data-hdr>
+  <div class="wrap hdr__in">
+    <a class="wordmark" href="index.html" aria-label="Echjay home">ECHJAY</a>
+    <nav class="nav" aria-label="Main"><ul><li><a class="nav-a" href="about.html">About</a></li><li class="dd"><button type="button" class="nav-a" aria-expanded="false" aria-controls="dd-sectors">Sectors & Capabilities <svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+        <ul class="dd__menu" id="dd-sectors"><li><a href="sectors.html">Sectors Overview</a></li><li><a href="automotive.html">Automotive</a></li><li><a href="non-automotive.html">Non-Automotive</a></li></ul></li><li><a class="nav-a" href="products.html">Products</a></li><li><a class="nav-a" href="facilities.html">Facilities</a></li><li><a class="nav-a" href="quality.html">Quality</a></li><li class="dd is-current"><button type="button" class="nav-a" aria-expanded="false" aria-controls="dd-careers">Careers <svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+        <ul class="dd__menu" id="dd-careers"><li><a href="life-at-echjay.html">Life at Echjay</a></li><li><a href="join-echjay.html" aria-current="page">Join Echjay</a></li></ul></li><li><a class="nav-a" href="awards.html">Awards & Recognition</a></li></ul></nav>
+    <a class="btn btn--primary hdr__cta" href="enquire.html">Enquire <span class="btn__arr" aria-hidden="true">→</span></a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="drawer">Menu</button>
+  </div>
+  <div class="drawer" id="drawer" hidden>
+    <nav aria-label="Mobile"><ul class="drawer__list"><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><details><summary>Sectors & Capabilities <svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><ul><li><a href="sectors.html">Sectors Overview</a></li><li><a href="automotive.html">Automotive</a></li><li><a href="non-automotive.html">Non-Automotive</a></li></ul></details></li><li><a href="products.html">Products</a></li><li><a href="facilities.html">Facilities</a></li><li><a href="quality.html">Quality</a></li><li><details open><summary>Careers <svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><ul><li><a href="life-at-echjay.html">Life at Echjay</a></li><li><a href="join-echjay.html" aria-current="page">Join Echjay</a></li></ul></details></li><li><a href="awards.html">Awards & Recognition</a></li></ul></nav>
+    <a class="btn btn--primary btn--block" href="enquire.html">Enquire</a>
+  </div>
+</header>
+<main id="main">
+
+<nav class="crumbs wrap" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><a href="life-at-echjay.html">Careers</a></li><li><span aria-current="page">Join Echjay</span></li></ol></nav>
+<section class="phead phead--band"><div class="wrap"><h1>Join Echjay</h1><div class="lead"><p><span class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</span></p></div></div></section>
+<section class="sec sec--flush">
+  <div class="wrap join">
+    <div>
+      <h2>Current Openings</h2>
+      <div class="empty"><h3>No vacancies are listed at the moment</h3><p>Roles will appear here when supplied. You can still send your CV using the form.</p></div>
+      <p class="note mt">Layout when vacancies exist (shown for review, not a real role):</p>
+      <details class="role"><summary><span><strong><span class="tbc">[Role title]</span></strong></span><span><span class="tbc">[Department]</span></span><span><span class="tbc">[Location]</span></span><svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><div class="role__body"><p><span class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.</span></p><a class="btn btn--secondary" href="#apply">Apply</a></div></details>
+    </div>
+    <form class="form" id="apply" data-demo-form novalidate>
+      <h2>Apply</h2>
+      <div class="field"><label for="a-name">Full name</label><input id="a-name" name="name" required autocomplete="name"><p class="err" aria-live="polite"></p></div>
+      <div class="field"><label for="a-email">Email</label><input id="a-email" name="email" type="email" required autocomplete="email"><p class="err" aria-live="polite"></p></div>
+      <div class="field"><label for="a-phone">Phone</label><input id="a-phone" name="phone" type="tel" autocomplete="tel"><p class="err"></p></div>
+      <div class="field"><label for="a-role">Role applied for</label><input id="a-role" name="role"><p class="err"></p></div>
+      <div class="field"><span class="label">CV</span><div class="upload" aria-label="CV upload placeholder">Upload CV (placeholder, no file is uploaded)</div></div>
+      <button type="submit" class="btn btn--primary">Apply</button>
+      <p class="demo" role="status" aria-live="polite" hidden></p>
+    </form>
+  </div>
+</section>
+</main>
+<footer class="ftr">
+  <div class="wrap ftr__grid">
+    <div class="ftr__brand"><a class="wordmark" href="index.html" aria-label="Echjay home">ECHJAY</a><p>Echjay Industries Pvt. Ltd.</p></div>
+    <div><h2 class="ftr__h">Company</h2><ul><li><a href="about.html">About Echjay</a></li><li><a href="facilities.html">Facilities</a></li><li><a href="quality.html">Quality</a></li><li><a href="awards.html">Awards & Recognition</a></li></ul></div>
+    <div><h2 class="ftr__h">Sectors & Products</h2><ul><li><a href="sectors.html">Sectors Overview</a></li><li><a href="automotive.html">Automotive</a></li><li><a href="non-automotive.html">Non-Automotive</a></li><li><a href="products.html">Products</a></li></ul></div>
+    <div><h2 class="ftr__h">Careers</h2><ul><li><a href="life-at-echjay.html">Life at Echjay</a></li><li><a href="join-echjay.html">Join Echjay</a></li><li><a href="enquire.html">Enquire</a></li></ul></div>
+    <div><h2 class="ftr__h">Contact</h2><address><span class="tbc">[Head office address pending]</span><br><span class="tbc">[Plant address pending]</span><br><span class="tbc">[Phone pending]</span><br><span class="tbc">[Email pending]</span></address></div>
+  </div>
+  <div class="wrap ftr__base"><p>© <span class="tbc">[Year]</span> Echjay Industries Pvt. Ltd.</p><p><span class="tbc">[Legal links pending]</span></p><p><a href="sitemap.html">Page index</a></p></div>
+</footer>
+</body>
+</html>

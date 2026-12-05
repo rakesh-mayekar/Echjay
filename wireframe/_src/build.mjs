@@ -1,0 +1,553 @@
+// Echjay wireframe build. No dependencies: `node _src/build.mjs` from /wireframe.
+// Components: ph (media placeholder), header, footer, crumbs, card, section helpers.
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as D from './data.mjs';
+const { P, L } = D;
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const sectorLabel = (k) => D.sectorList.find((s) => s.key === k).label;
+const bySlug = (s) => D.products.find((p) => p.slug === s);
+const paras = (arr) => arr.map((t) => `<p>${t}</p>`).join('');
+
+// ---------- components ----------
+/** Flat grey media placeholder with a thin diagonal cross and a label. */
+const ph = (label, ratio = '16/9', cls = '') => `<div class="ph ${cls}" style="aspect-ratio:${ratio}" role="img" aria-label="${esc(label)} placeholder"><svg class="ph__x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></svg><span class="ph__label">${esc(label)}</span></div>`;
+const chev = '<svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+const arrow = '<span class="arr" aria-hidden="true">→</span>';
+const link = (r, href, text) => `<a class="tlink" href="${r}${href}">${text} ${arrow}</a>`;
+const btn = (r, href, text, kind = 'primary') => `<a class="btn btn--${kind}" href="${r}${href}">${text}${kind === 'primary' ? ' <span class="btn__arr" aria-hidden="true">→</span>' : ''}</a>`;
+
+function header(r, active) {
+  const cur = (k) => (k === active ? ' aria-current="page"' : '');
+  const items = D.nav.map((n) => n.children
+    ? `<li class="dd${n.children.some((c) => c.key === active) ? ' is-current' : ''}"><button type="button" class="nav-a" aria-expanded="false" aria-controls="dd-${n.key}">${n.label} ${chev}</button>
+        <ul class="dd__menu" id="dd-${n.key}">${n.children.map((c) => `<li><a href="${r}${c.href}"${cur(c.key)}>${c.label}</a></li>`).join('')}</ul></li>`
+    : `<li><a class="nav-a" href="${r}${n.href}"${cur(n.key)}>${n.label}</a></li>`).join('');
+  const mobile = D.nav.map((n) => n.children
+    ? `<li><details${n.children.some((c) => c.key === active) ? ' open' : ''}><summary>${n.label} ${chev}</summary><ul>${n.children.map((c) => `<li><a href="${r}${c.href}"${cur(c.key)}>${c.label}</a></li>`).join('')}</ul></details></li>`
+    : `<li><a href="${r}${n.href}"${cur(n.key)}>${n.label}</a></li>`).join('');
+  return `<a class="skip" href="#main">Skip to content</a>
+<div class="wf-bar">Wireframe for structure approval. Not final design. <a href="${r}sitemap.html">Page index</a></div>
+<header class="hdr" data-hdr>
+  <div class="wrap hdr__in">
+    <a class="wordmark" href="${r}index.html" aria-label="Echjay home">ECHJAY</a>
+    <nav class="nav" aria-label="Main"><ul>${items}</ul></nav>
+    <a class="btn btn--primary hdr__cta" href="${r}enquire.html">Enquire <span class="btn__arr" aria-hidden="true">→</span></a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="drawer">Menu</button>
+  </div>
+  <div class="drawer" id="drawer" hidden>
+    <nav aria-label="Mobile"><ul class="drawer__list"><li><a href="${r}index.html"${cur('home')}>Home</a></li>${mobile}</ul></nav>
+    <a class="btn btn--primary btn--block" href="${r}enquire.html">Enquire</a>
+  </div>
+</header>`;
+}
+
+function footer(r) {
+  const col = (t, ls) => `<div><h2 class="ftr__h">${t}</h2><ul>${ls.map(([a, h]) => `<li><a href="${r}${h}">${a}</a></li>`).join('')}</ul></div>`;
+  return `<footer class="ftr">
+  <div class="wrap ftr__grid">
+    <div class="ftr__brand"><a class="wordmark" href="${r}index.html" aria-label="Echjay home">ECHJAY</a><p>Echjay Industries Pvt. Ltd.</p></div>
+    ${col('Company', [['About Echjay', 'about.html'], ['Facilities', 'facilities.html'], ['Quality', 'quality.html'], ['Awards & Recognition', 'awards.html']])}
+    ${col('Sectors & Products', [['Sectors Overview', 'sectors.html'], ['Automotive', 'automotive.html'], ['Non-Automotive', 'non-automotive.html'], ['Products', 'products.html']])}
+    ${col('Careers', [['Life at Echjay', 'life-at-echjay.html'], ['Join Echjay', 'join-echjay.html'], ['Enquire', 'enquire.html']])}
+    <div><h2 class="ftr__h">Contact</h2><address>${P('Head office address pending')}<br>${P('Plant address pending')}<br>${P('Phone pending')}<br>${P('Email pending')}</address></div>
+  </div>
+  <div class="wrap ftr__base"><p>© ${P('Year')} Echjay Industries Pvt. Ltd.</p><p>${P('Legal links pending')}</p><p><a href="${r}sitemap.html">Page index</a></p></div>
+</footer>`;
+}
+
+const crumbs = (r, trail) => `<nav class="crumbs wrap" aria-label="Breadcrumb"><ol><li><a href="${r}index.html">Home</a></li>${trail.map(([t, h], i) => i === trail.length - 1 ? `<li><span aria-current="page">${t}</span></li>` : `<li><a href="${r}${h}">${t}</a></li>`).join('')}</ol></nav>`;
+
+const card = (r, p, h = 'h3') => `<article class="pcard" data-sectors="${p.sectors.join(' ')}" data-name="${esc(p.name.toLowerCase())}">
+  ${ph('Product Image', '4/3')}
+  <${h} class="pcard__name"><a href="${r}products/${p.slug}.html">${esc(p.name)}</a></${h}>
+  <p class="pcard__meta">${p.sectors.map(sectorLabel).join(', ')}</p>
+  <span class="pcard__cta" aria-hidden="true">View Product ${arrow}</span>
+</article>`;
+
+/** Master banner: full-screen slider. slides: [{ h, p, actions }]. First slide carries the page h1. */
+const masterBanner = (slides) => `<section class="mb" aria-roledescription="carousel" aria-label="Master banner" data-mb>
+  <div class="mb__slides" aria-live="off">
+    ${slides.map((sl, i) => `<div class="mb__slide${i === 0 ? ' is-on' : ''}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${slides.length}" id="mb-${i + 1}"${i ? ' aria-hidden="true"' : ''}>
+      ${ph(`Hero Media: Slide ${i + 1} (full-screen image)`, 'auto', 'mb__ph')}
+      <div class="wrap mb__content">
+        <p class="mb__count" aria-hidden="true">${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}</p>
+        ${i === 0 ? `<h1>${sl.h}</h1>` : `<h2 class="mb__h">${sl.h}</h2>`}
+        <p class="lead">${sl.p}</p>
+        <div class="actions">${sl.actions}</div>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="wrap mb__ctrl">
+    <div class="mb__dots">${slides.map((_, i) => `<button type="button" class="mb__dot" aria-label="Go to slide ${i + 1}" aria-controls="mb-${i + 1}"${i === 0 ? ' aria-current="true"' : ''}></button>`).join('')}</div>
+    <div class="mb__btns">
+      <button type="button" class="mb__btn" data-mb-pause aria-label="Pause slideshow">Pause</button>
+      <button type="button" class="mb__btn mb__btn--icon" data-mb-prev aria-label="Previous slide">←</button>
+      <button type="button" class="mb__btn mb__btn--icon" data-mb-next aria-label="Next slide">→</button>
+    </div>
+  </div>
+</section>`;
+
+const intro = (title, body, { h = 'h2', cls = '' } = {}) => `<div class="intro ${cls}"><${h}>${title}</${h}><div class="intro__body">${body}</div></div>`;
+const figures = (arr, cls = '') => `<dl class="figs ${cls}">${arr.map(([n, l]) => `<div><dt>${n ?? P('pending')}</dt><dd>${l}</dd></div>`).join('')}</dl>`;
+const asteriskNote = `<p class="note">* ${P('Footnote for asterisked figures pending')}</p>`;
+/** Inner page header. With media: full-width banner with a title card. Without: compact grey band. */
+const pageHead = (title, lead = '', media = '') => media
+  ? `<section class="pb"><div class="pb__media">${media}</div><div class="wrap pb__in"><div class="pb__card"><h1>${title}</h1>${lead ? `<div class="lead">${lead}</div>` : ''}</div></div></section>`
+  : `<section class="phead phead--band"><div class="wrap"><h1>${title}</h1>${lead ? `<div class="lead">${lead}</div>` : ''}</div></section>`;
+const heroBand = (label) => `<div class="wrap">${ph(label, '21/8', 'ph--hero')}</div>`;
+const enquiryCta = (r, heading = 'Have a requirement to discuss?', href = 'enquire.html') => `<section class="sec sec--alt"><div class="wrap cta"><div><h2>${heading}</h2><p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')}</p></div><div class="cta__act">${btn(r, href, 'Enquire')}</div></div></section>`;
+
+function page({ file, title, active, body, r = '', full = false }) {
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)} | Echjay wireframe</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="${r}css/wf.css">
+<script src="${r}js/wf.js" defer></script>
+</head>
+<body${full ? ' class="page--full"' : ''}>
+${header(r, active)}
+<main id="main">
+${body}
+</main>
+${footer(r)}
+</body>
+</html>
+`;
+  const out = join(ROOT, file);
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, html);
+}
+
+// ================= PAGES =================
+const auto = D.products.filter((p) => p.sectors.includes('automotive'));
+const non = D.products.filter((p) => p.sectors.includes('non-automotive'));
+const emer = D.products.filter((p) => p.sectors.includes('emerging'));
+const capNav = (r) => `<ul class="caprow">${D.capabilities.map((c) => `<li><a href="${r}facilities.html#${c.key}"><span class="caprow__l">${c.letter}</span>${c.name}</a></li>`).join('')}</ul>`;
+
+// HOME
+page({ file: 'index.html', active: 'home', title: 'Home', body: `
+${masterBanner([
+  { h: D.glance.headline, p: D.glance.paras[0], actions: btn('', 'products.html', 'Explore Products') + btn('', 'sectors.html', 'Sectors & Capabilities', 'secondary') },
+  { h: D.automotive.title, p: D.automotive.short, actions: btn('', 'automotive.html', 'Explore Automotive') + btn('', 'products.html?sector=automotive', 'Automotive Products', 'secondary') },
+  { h: D.nonAutomotive.title, p: D.nonAutomotive.short, actions: btn('', 'non-automotive.html', 'Explore Non-Automotive') + btn('', 'products.html?sector=non-automotive', 'Non-Automotive Products', 'secondary') },
+])}
+
+<section class="sec">
+  <div class="wrap split">
+    ${ph('Manufacturing Image', '4/3')}
+    <div>
+      <h2>Over five decades of manufacturing</h2>
+      <p>${D.glance.paras[1]}</p>
+      ${figures(D.numbers.slice(0, 3), 'figs--3')}
+      ${link('', 'about.html', 'About Echjay')}
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--alt sec--full">
+  <div class="wrap">
+    <div class="sec__head"><h2>Sectors &amp; Capabilities</h2>${link('', 'sectors.html', 'Sectors Overview')}</div>
+    <div class="duo">
+      <a class="block" href="automotive.html">${ph('Manufacturing Image', '16/10')}<h3>Automotive</h3><p>${D.automotive.short}</p><span class="tlink" aria-hidden="true">Explore Automotive ${arrow}</span></a>
+      <a class="block" href="non-automotive.html">${ph('Manufacturing Image', '16/10')}<h3>Non-Automotive</h3><p>${D.nonAutomotive.short}</p><span class="tlink" aria-hidden="true">Explore Non-Automotive ${arrow}</span></a>
+    </div>
+    <h3 class="small-h">Capabilities</h3>
+    ${capNav('')}
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec__head"><h2>Products</h2>${btn('', 'products.html', 'View All Products', 'secondary')}</div>
+    <div class="grid3">${D.featured.map((s) => card('', bySlug(s))).join('')}</div>
+  </div>
+</section>
+
+<section class="sec sec--alt">
+  <div class="wrap duo duo--wide">
+    <div>${ph('Facility Image', '16/10')}<h2 class="mt">Facilities</h2><p>${D.facilities.paras[0]}</p>${link('', 'facilities.html', 'View Facilities')}</div>
+    <div>${ph('Inspection Image', '16/10')}<h2 class="mt">Quality</h2><p>${D.capabilities[4].intro.split('. ')[0]}.</p>${link('', 'quality.html', 'View Quality')}</div>
+  </div>
+</section>
+
+<section class="sec sec--tight">
+  <div class="wrap duo">
+    <a class="mini" href="life-at-echjay.html">${ph('Team Image', '3/2')}<div><h3>Life at Echjay</h3><p>${L('Lorem ipsum dolor sit amet, consectetur.')}</p><span class="tlink" aria-hidden="true">Careers ${arrow}</span></div></a>
+    <a class="mini" href="awards.html">${ph('Award Image', '3/2')}<div><h3>Awards &amp; Recognition</h3><p>${L('Lorem ipsum dolor sit amet, consectetur.')}</p><span class="tlink" aria-hidden="true">View Awards ${arrow}</span></div></a>
+  </div>
+</section>
+${enquiryCta('')}` });
+
+// ABOUT (sheet sections 01–06 in their approved order)
+const aboutNav = [['glance', 'At a Glance'], ['vision', 'Vision, Mission & Values'], ['leadership', 'Leadership'], ['journey', 'Journey'], ['sustainability', 'Sustainability'], ['csr', 'CSR']];
+page({ file: 'about.html', active: 'about', title: 'About Echjay', body: `
+${crumbs('', [['About Echjay', '']])}
+${pageHead('About Echjay', `<p>${D.glance.headline}</p>`, ph('Page Banner Image', 'auto'))}
+<nav class="subnav" aria-label="On this page"><div class="wrap"><ul>${aboutNav.map(([id, t], i) => `<li><a href="#${id}">0${i + 1} ${t}</a></li>`).join('')}</ul></div></nav>
+
+<section class="sec" id="glance">
+  <div class="wrap">
+    <p class="kicker">01 At a Glance &amp; Our Story</p>
+    <div class="split split--text">
+      <h2>${D.glance.headline}</h2>
+      <div class="prose">${paras(D.glance.paras)}</div>
+    </div>
+    <h3 class="small-h">Echjay in Numbers</h3>
+    ${figures(D.numbers, 'figs--6')}
+    ${asteriskNote}
+    <h3 class="small-h">What Sets Us Apart</h3>
+    <ul class="grid3 tiles">${D.apart.map(([t, d]) => `<li><span class="icon-ph" aria-hidden="true"></span><h4>${t}</h4><p>${d}</p></li>`).join('')}</ul>
+    <div class="split mt-xl">
+      ${ph('Manufacturing Image', '4/3')}
+      <div><h3>${D.legacy.title}</h3><div class="prose">${paras(D.legacy.paras)}</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--alt" id="vision">
+  <div class="wrap">
+    <p class="kicker">02 Vision, Mission &amp; Core Values</p>
+    <div class="duo">
+      <div><h2>Our Vision</h2><p class="lead">${D.vision}</p></div>
+      <div><h2>Our Mission</h2><p class="lead">${D.mission}</p></div>
+    </div>
+    <h3 class="small-h">Our Core Values</h3>
+    <p>${D.valuesIntro}</p>
+    <ol class="grid3 numbered">${D.values.map(([t, d]) => `<li><h4>${t}</h4><p>${d}</p></li>`).join('')}</ol>
+  </div>
+</section>
+
+<section class="sec" id="leadership">
+  <div class="wrap">
+    <p class="kicker">03 Leadership</p>
+    <div class="split split--text"><h2>${D.leadership.title}</h2><div class="prose">${paras(D.leadership.paras)}</div></div>
+    <h3 class="small-h">Meet Our Leadership</h3>
+    <ul class="people">${D.leadership.people.map(([n, role]) => `<li>${ph('Portrait', '4/5')}<h4>${n}</h4><p>${role ?? P('Designation to be shared')}</p></li>`).join('')}</ul>
+    <div class="split split--text mt-xl"><h3>Our Leadership Philosophy</h3><div class="prose">${paras(D.leadership.philosophy)}</div></div>
+  </div>
+</section>
+
+<section class="sec sec--alt" id="journey">
+  <div class="wrap">
+    <p class="kicker">04 Our Journey &amp; Timeline</p>
+    <div class="split split--text"><h2>${D.journeyIntro.title}</h2><div class="prose">${paras(D.journeyIntro.paras)}</div></div>
+    <h3 class="small-h">Our Milestones</h3>
+    <ol class="timeline">${D.milestones.map(([y, t, d, flag]) => `<li><span class="timeline__y">${y}</span><div><h4>${t}</h4><p>${d}</p>${flag ? `<p class="note">${P(flag)}</p>` : ''}</div></li>`).join('')}</ol>
+  </div>
+</section>
+
+<section class="sec" id="sustainability">
+  <div class="wrap">
+    <p class="kicker">05 Sustainability</p>
+    <div class="split split--text"><h2>${D.sustainability.title}</h2><div class="prose">${paras(D.sustainability.paras)}</div></div>
+    ${figures(D.sustainability.figures, 'figs--4')}
+    ${asteriskNote}
+    <h3 class="small-h">Our Sustainability Initiatives</h3>
+    <ul class="duo tiles">${D.sustainability.initiatives.map(([t, ps]) => `<li><h4>${t}</h4>${paras(ps)}</li>`).join('')}</ul>
+    <h3 class="small-h">Our Sustainability Journey</h3>
+    <ol class="timeline">${D.sustainability.timeline.map(([y, t, d]) => `<li><span class="timeline__y">${y}</span><div><h4>${t}</h4><p>${d}</p></div></li>`).join('')}</ol>
+  </div>
+</section>
+
+<section class="sec sec--alt" id="csr">
+  <div class="wrap">
+    <p class="kicker">06 Corporate Social Responsibility</p>
+    <div class="split split--text"><h2>${D.csr.title}</h2><div class="prose">${paras(D.csr.paras)}</div></div>
+    <div class="split mt-xl">
+      ${ph('Hospital Image', '4/3')}
+      <div><p class="small-h">${D.csr.trust}</p><h3>${D.csr.trustTitle}</h3><div class="prose">${paras(D.csr.trustParas)}</div></div>
+    </div>
+    ${figures(D.csr.figures, 'figs--4')}
+  </div>
+</section>
+${enquiryCta('')}` });
+
+// SECTORS OVERVIEW
+page({ file: 'sectors.html', full: true, active: 'sectors', title: 'Sectors Overview', body: `
+${crumbs('', [['Sectors & Capabilities', 'sectors.html'], ['Sectors Overview', '']])}
+${pageHead('Sectors Overview', paras(D.sectorOverview), ph('Page Banner Image', 'auto'))}
+<section class="sec sec--flush">
+  <div class="wrap duo">
+    <a class="block block--big" href="automotive.html">${ph('Manufacturing Image', '4/3')}<h2>Automotive</h2><p>HCV / MCV / LCV</p><p>${D.automotive.short}</p><span class="tlink" aria-hidden="true">Explore Automotive ${arrow}</span></a>
+    <a class="block block--big" href="non-automotive.html">${ph('Manufacturing Image', '4/3')}<h2>Non-Automotive</h2><p>${D.nonAutomotive.industries.length} industries</p><p>${D.nonAutomotive.short}</p><span class="tlink" aria-hidden="true">Explore Non-Automotive ${arrow}</span></a>
+  </div>
+</section>
+<section class="sec sec--alt">
+  <div class="wrap">
+    <div class="sec__head"><h2>Capabilities</h2>${link('', 'facilities.html', 'View Facilities')}</div>
+    <p class="lead">${D.facilities.capTitle}</p>
+    ${capNav('')}
+  </div>
+</section>
+<section class="sec" id="emerging">
+  <div class="wrap">
+    <div class="split split--text"><h2>${D.emerging.title}</h2><div class="prose">${paras(D.emerging.paras)}</div></div>
+    <h3 class="small-h">Areas of Focus</h3>
+    <ul class="grid4 tiles">${D.emerging.areas.map(([t, d]) => `<li><h4>${t}</h4><p>${d}</p></li>`).join('')}</ul>
+    <h3 class="small-h">Emerging Product Capabilities</h3>
+    <ul class="chips">${emer.map((p) => `<li><a href="products/${p.slug}.html">${p.name}</a></li>`).join('')}</ul>
+  </div>
+</section>
+<section class="sec sec--alt sec--tight"><div class="wrap cta"><div><h2>Browse the product catalogue</h2><p>${D.products.length} product families across all sectors.</p></div><div class="cta__act">${btn('', 'products.html', 'View All Products')}</div></div></section>` });
+
+// AUTOMOTIVE
+page({ file: 'automotive.html', full: true, active: 'automotive', title: 'Automotive', body: `
+${crumbs('', [['Sectors & Capabilities', 'sectors.html'], ['Automotive', '']])}
+${pageHead(D.automotive.title, `<p>${D.automotive.intro}</p>`, ph('Page Banner Image', 'auto'))}
+<section class="sec">
+  <div class="wrap">
+    <h2>Applications</h2>
+    <ul class="grid3 tiles tiles--lined">${D.automotive.classes.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ul>
+  </div>
+</section>
+<section class="sec sec--alt">
+  <div class="wrap">
+    <div class="sec__head"><h2>Product Portfolio</h2>${btn('', 'products.html?sector=automotive', 'Explore Automotive Products', 'secondary')}</div>
+    <div class="grid4">${auto.map((p) => card('', p)).join('')}</div>
+  </div>
+</section>
+${enquiryCta('', 'Enquire about automotive components', 'enquire.html?sector=automotive')}` });
+
+// NON-AUTOMOTIVE
+page({ file: 'non-automotive.html', full: true, active: 'non-automotive', title: 'Non-Automotive', body: `
+${crumbs('', [['Sectors & Capabilities', 'sectors.html'], ['Non-Automotive', '']])}
+${pageHead(D.nonAutomotive.title, `<p>${D.nonAutomotive.intro}</p>`, ph('Page Banner Image', 'auto'))}
+<section class="sec">
+  <div class="wrap">
+    <h2>Industries We Serve</h2>
+    <ul class="grid4 apps">${D.nonAutomotive.industries.map(([t, d]) => `<li>${ph('Application Image', '4/3')}<h3>${t}</h3><p>${d}</p></li>`).join('')}</ul>
+  </div>
+</section>
+<section class="sec sec--alt">
+  <div class="wrap">
+    <div class="sec__head"><h2>Product Portfolio</h2>${btn('', 'products.html?sector=non-automotive', 'Explore Non-Automotive Products', 'secondary')}</div>
+    <div class="grid4">${non.map((p) => card('', p)).join('')}</div>
+  </div>
+</section>
+${enquiryCta('', 'Enquire about non-automotive components', 'enquire.html?sector=non-automotive')}` });
+
+// PRODUCT LISTING
+page({ file: 'products.html', active: 'products', title: 'Products', body: `
+${crumbs('', [['Products', '']])}
+${pageHead('Products', `<p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.')}</p>`)}
+<section class="sec sec--flush">
+  <div class="wrap catalog" data-catalog>
+    <button type="button" class="btn btn--secondary filter-btn" aria-expanded="false" aria-controls="filters">Filters</button>
+    <form class="filters" id="filters" role="search" aria-label="Filter products">
+      <div class="field"><label for="q">Search</label><input id="q" name="q" type="search" placeholder="Product name"></div>
+      <fieldset class="field"><legend>Sector</legend>
+        <label class="opt"><input type="radio" name="sector" value="" checked> All sectors</label>
+        ${D.sectorList.map((s) => `<label class="opt"><input type="radio" name="sector" value="${s.key}"> ${s.label}</label>`).join('')}
+      </fieldset>
+      <fieldset class="field"><legend>Category</legend><p class="note">${P('Category filter pending: product categories not yet supplied')}</p></fieldset>
+      <button type="reset" class="btn btn--secondary btn--block">Reset filters</button>
+    </form>
+    <div class="catalog__res">
+      <p class="count" role="status" data-count>${D.products.length} products</p>
+      <div class="grid3" data-grid>${D.products.map((p) => card('', p, 'h2')).join('')}</div>
+      <div class="empty" data-empty hidden><h2>No products match your filters</h2><p>Try a different name or reset the filters.</p><button type="button" class="btn btn--secondary" data-reset>Reset filters</button></div>
+    </div>
+  </div>
+</section>` });
+
+// PRODUCT DETAIL (one template)
+for (const p of D.products) {
+  const r = '../';
+  const related = D.products.filter((q) => q.slug !== p.slug && q.sectors.some((s) => p.sectors.includes(s))).slice(0, 3);
+  page({ file: `products/${p.slug}.html`, r, active: 'products', title: p.name, body: `
+${crumbs(r, [['Products', 'products.html'], [p.name, '']])}
+<section class="sec sec--flush">
+  <div class="wrap pdp">
+    <div class="pdp__media" data-gallery>
+      ${ph('Product Image', '4/3', 'pdp__main')}
+      <div class="thumbs" role="group" aria-label="Product views">${[1, 2, 3, 4].map((i) => `<button type="button" class="thumb" aria-pressed="${i === 1}" aria-label="View ${i}">${ph('View ' + i, '1/1')}</button>`).join('')}</div>
+    </div>
+    <div class="pdp__info">
+      <p class="pdp__sector">${p.sectors.map((s) => `<a href="${r}products.html?sector=${s}">${sectorLabel(s)}</a>`).join(' / ')}</p>
+      <h1>${esc(p.name)}</h1>
+      <p class="lead">${P('Product description to be supplied (max. two sentences)')}</p>
+      <div class="actions">${btn(r, `enquire.html?product=${p.slug}`, 'Enquire About This Product')}</div>
+      <h2 class="small-h">Applications</h2>
+      <p>${P('Applications pending')}</p>
+      <h2 class="small-h">Specifications</h2>
+      <table class="spec"><caption class="visually-hidden">Specifications for ${esc(p.name)}</caption><tbody>
+        ${['Material', 'Weight range', 'Size range', 'Process', 'Finish'].map((k) => `<tr><th scope="row">${k}</th><td>${P('Specification pending')}</td></tr>`).join('')}
+      </tbody></table>
+      <p class="note">Field list to be confirmed. Rows without supplied data will be hidden on the live site. Datasheet download appears here only if a file is supplied.</p>
+    </div>
+  </div>
+</section>
+<section class="sec sec--alt">
+  <div class="wrap">
+    <div class="sec__head"><h2>Related Products</h2>${link(r, 'products.html', 'View All Products')}</div>
+    <div class="grid3">${related.map((q) => card(r, q)).join('')}</div>
+  </div>
+</section>` });
+}
+
+// FACILITIES
+page({ file: 'facilities.html', active: 'facilities', title: 'Facilities', body: `
+${crumbs('', [['Facilities', '']])}
+${pageHead('Facilities Overview', `<p>${D.facilities.title}</p>`, ph('Page Banner Image: facility', 'auto'))}
+<nav class="subnav" aria-label="On this page"><div class="wrap"><ul><li><a href="#overview">Overview</a></li><li><a href="#plants">Plant Locations</a></li>${D.capabilities.map((c) => `<li><a href="#${c.key}">${c.letter}. ${c.name}</a></li>`).join('')}<li><a href="#gallery">Gallery</a></li></ul></div></nav>
+<section class="sec" id="overview"><div class="wrap"><div class="split split--text"><h2>${D.facilities.title}</h2><div class="prose">${paras(D.facilities.paras)}</div></div>${figures(D.facilities.figures, 'figs--4')}</div></section>
+<section class="sec sec--alt" id="plants">
+  <div class="wrap">
+    <p class="kicker">Plant Locations</p>
+    <div class="split split--text"><h2>${D.facilities.plantsTitle}</h2><div class="prose"><p>${D.facilities.plantsIntro}</p></div></div>
+    <ul class="plants">${D.facilities.plants.map((pl) => `<li class="plant">${ph('Facility Image', '16/10')}<div><h3>${pl.name}</h3>${pl.tag ? `<p class="tag">${pl.tag}</p>` : ''}<p>${pl.text}</p><h4 class="small-h">Key highlights</h4><ul class="bullets">${pl.points.map((x) => `<li>${x}</li>`).join('')}</ul></div></li>`).join('')}</ul>
+  </div>
+</section>
+<section class="sec" id="capabilities">
+  <div class="wrap">
+    <p class="kicker">Manufacturing Capabilities</p>
+    <div class="split split--text"><h2>${D.facilities.capTitle}</h2><div class="prose"><p>${D.facilities.capIntro}</p></div></div>
+  </div>
+</section>
+${D.capabilities.map((c, i) => `<section class="sec${i % 2 === 0 ? ' sec--alt' : ''}" id="${c.key}">
+  <div class="wrap split${i % 2 ? ' split--flip' : ''}">
+    ${ph('Facility Image', '4/3')}
+    <div>
+      <h2>${c.letter}. ${c.name}</h2>
+      <p>${c.intro}</p>
+      ${c.table ? `<table class="spec spec--wide"><thead><tr><th scope="col">Technology</th><th scope="col">Capabilities</th></tr></thead><tbody>${c.table.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table>` : ''}
+      <h3 class="small-h">${c.listTitle}</h3>
+      <ul class="bullets bullets--2">${c.list.map((x) => `<li>${x}</li>`).join('')}</ul>
+      ${c.note ? `<p class="mt">${c.note}</p>` : ''}
+    </div>
+  </div>
+</section>`).join('')}
+<section class="sec" id="gallery">
+  <div class="wrap">
+    <h2>Gallery</h2>
+    <div class="gallery">${ph('Facility Image', '16/9', 'g-wide')}${ph('Facility Image', '4/3')}${ph('Facility Image', '4/3')}${ph('Facility Image', '16/9', 'g-wide')}</div>
+  </div>
+</section>
+${enquiryCta('')}` });
+
+// QUALITY (approved structure: policy, certifications, testing facilities)
+page({ file: 'quality.html', active: 'quality', title: 'Quality', body: `
+${crumbs('', [['Quality', '']])}
+${pageHead('Quality', `<p>${D.capabilities[4].intro}</p>`, ph('Page Banner Image: inspection', 'auto'))}
+<nav class="subnav" aria-label="On this page"><div class="wrap"><ul><li><a href="#policy">Quality Policy</a></li><li><a href="#certifications">Certifications</a></li><li><a href="#testing">Testing Facilities</a></li></ul></div></nav>
+<section class="sec" id="policy">
+  <div class="wrap">
+    <h2>Quality Policy</h2>
+    <ol class="grid3 numbered">
+      <li><h3>Our Quality Commitment</h3><p>${P('Approved policy wording to be supplied')}</p></li>
+      <li><h3>Quality Objectives</h3><p>${P('Approved objectives list to be supplied')}</p></li>
+      <li><h3>Quality Assurance &amp; Management Systems</h3><p>${P('Approved wording to be supplied')}</p></li>
+    </ol>
+  </div>
+</section>
+<section class="sec sec--alt" id="certifications">
+  <div class="wrap">
+    <h2>Certifications</h2>
+    <p class="note">Template slots. One card per supplied certificate; names and count pending.</p>
+    <ul class="grid4 certs">${[1, 2, 3, 4].map(() => `<li>${ph('Certificate', '3/4')}<h3>${P('Certificate name pending')}</h3><span class="tlink tlink--off">Download PDF ${P('file pending')}</span></li>`).join('')}</ul>
+  </div>
+</section>
+<section class="sec" id="testing">
+  <div class="wrap split">
+    ${ph('Inspection Image', '4/3')}
+    <div>
+      <h2>Testing Facilities</h2>
+      <p>${D.capabilities[4].intro}</p>
+      <ul class="bullets bullets--2">${D.capabilities[4].list.map((x) => `<li>${x}</li>`).join('')}</ul>
+    </div>
+  </div>
+  <div class="wrap gallery mt-xl">${ph('Inspection Image', '4/3')}${ph('Inspection Image', '4/3')}${ph('Inspection Image', '4/3')}</div>
+</section>
+${enquiryCta('')}` });
+
+// LIFE AT ECHJAY
+page({ file: 'life-at-echjay.html', active: 'life', title: 'Life at Echjay', body: `
+${crumbs('', [['Careers', 'life-at-echjay.html'], ['Life at Echjay', '']])}
+${pageHead('Life at Echjay', `<p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.')}</p><div class="actions">${btn('', 'join-echjay.html', 'Join Echjay')}</div>`, ph('Page Banner Image: team', 'auto'))}
+<section class="sec sec--flush">
+  <div class="wrap mosaic">${ph('Team Image', '4/3', 'm-a')}${ph('Workplace Image', '1/1', 'm-b')}${ph('Training Image', '1/1', 'm-c')}</div>
+</section>
+<section class="sec">
+  <div class="wrap">
+    <h2>Working at Echjay</h2>
+    <p class="note">Up to three themes, once supplied by the client.</p>
+    <ul class="grid3 tiles tiles--lined">${[1, 2, 3].map(() => `<li><h3>${P('Theme title pending')}</h3><p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')}</p></li>`).join('')}</ul>
+  </div>
+</section>
+<section class="sec sec--alt sec--tight"><div class="wrap cta"><div><h2>Join Echjay</h2><p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')}</p></div><div class="cta__act">${btn('', 'join-echjay.html', 'View Openings')}</div></div></section>` });
+
+// JOIN ECHJAY
+page({ file: 'join-echjay.html', active: 'join', title: 'Join Echjay', body: `
+${crumbs('', [['Careers', 'life-at-echjay.html'], ['Join Echjay', '']])}
+${pageHead('Join Echjay', `<p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.')}</p>`)}
+<section class="sec sec--flush">
+  <div class="wrap join">
+    <div>
+      <h2>Current Openings</h2>
+      <div class="empty"><h3>No vacancies are listed at the moment</h3><p>Roles will appear here when supplied. You can still send your CV using the form.</p></div>
+      <p class="note mt">Layout when vacancies exist (shown for review, not a real role):</p>
+      <details class="role"><summary><span><strong>${P('Role title')}</strong></span><span>${P('Department')}</span><span>${P('Location')}</span>${chev}</summary><div class="role__body"><p>${L()}</p><a class="btn btn--secondary" href="#apply">Apply</a></div></details>
+    </div>
+    <form class="form" id="apply" data-demo-form novalidate>
+      <h2>Apply</h2>
+      <div class="field"><label for="a-name">Full name</label><input id="a-name" name="name" required autocomplete="name"><p class="err" aria-live="polite"></p></div>
+      <div class="field"><label for="a-email">Email</label><input id="a-email" name="email" type="email" required autocomplete="email"><p class="err" aria-live="polite"></p></div>
+      <div class="field"><label for="a-phone">Phone</label><input id="a-phone" name="phone" type="tel" autocomplete="tel"><p class="err"></p></div>
+      <div class="field"><label for="a-role">Role applied for</label><input id="a-role" name="role"><p class="err"></p></div>
+      <div class="field"><span class="label">CV</span><div class="upload" aria-label="CV upload placeholder">Upload CV (placeholder, no file is uploaded)</div></div>
+      <button type="submit" class="btn btn--primary">Apply</button>
+      <p class="demo" role="status" aria-live="polite" hidden></p>
+    </form>
+  </div>
+</section>` });
+
+// AWARDS
+page({ file: 'awards.html', active: 'awards', title: 'Awards & Recognition', body: `
+${crumbs('', [['Awards & Recognition', '']])}
+${pageHead('Awards &amp; Recognition', `<p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod.')}</p>`)}
+<section class="sec sec--flush">
+  <div class="wrap">
+    <p class="note">Template slots. One card per supplied award; no awards are listed until supplied. Year filter only if there are enough entries.</p>
+    <ul class="grid4 awards">${[1, 2, 3, 4].map(() => `<li>${ph('Award Image', '4/5')}<h2 class="award__t">${P('Award title')}</h2><p>${P('Awarding organisation')}, ${P('Year')}</p></li>`).join('')}</ul>
+  </div>
+</section>
+${enquiryCta('')}` });
+
+// ENQUIRE
+page({ file: 'enquire.html', active: 'enquire', title: 'Enquire', body: `
+${crumbs('', [['Enquire', '']])}
+${pageHead('Enquire', `<p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')}</p>`)}
+<section class="sec sec--flush">
+  <div class="wrap join">
+    <form class="form" data-demo-form novalidate>
+      <div class="field field--ref" data-ref hidden><label for="e-ref">Product reference</label><input id="e-ref" name="product" readonly><a class="tlink" data-ref-link href="products.html">View product ${arrow}</a></div>
+      <div class="field"><label for="e-name">Name</label><input id="e-name" name="name" required autocomplete="name"><p class="err" aria-live="polite"></p></div>
+      <div class="field"><label for="e-co">Company</label><input id="e-co" name="company" required autocomplete="organization"><p class="err" aria-live="polite"></p></div>
+      <div class="field"><label for="e-email">Email</label><input id="e-email" name="email" type="email" required autocomplete="email"><p class="err" aria-live="polite"></p></div>
+      <div class="field"><label for="e-phone">Phone</label><input id="e-phone" name="phone" type="tel" autocomplete="tel"><p class="err"></p></div>
+      <div class="field"><label for="e-sector">Sector</label><select id="e-sector" name="sector"><option value="">Select</option>${D.sectorList.map((s) => `<option value="${s.key}">${s.label}</option>`).join('')}</select></div>
+      <div class="field"><label for="e-msg">Requirement</label><textarea id="e-msg" name="message" rows="5" required></textarea><p class="err" aria-live="polite"></p></div>
+      <button type="submit" class="btn btn--primary">Send Enquiry</button>
+      <p class="demo" role="status" aria-live="polite" hidden></p>
+    </form>
+    <aside class="contact-box"><h2>Contact</h2><address>${P('Head office address pending')}<br>${P('Plant address pending')}<br>${P('Phone pending')}<br>${P('Email pending')}</address></aside>
+  </div>
+</section>
+<script type="application/json" id="products-data">${JSON.stringify(Object.fromEntries(D.products.map((p) => [p.slug, { name: p.name, sector: p.sectors[0] }])))}</script>` });
+
+// SITEMAP (walkthrough index)
+const smap = [['Home', 'index.html'], ['About Echjay', 'about.html'], ['Sectors Overview', 'sectors.html'], ['Automotive', 'automotive.html'], ['Non-Automotive', 'non-automotive.html'], ['Products', 'products.html'], ['Product Detail (example)', `products/${D.products[0].slug}.html`], ['Facilities', 'facilities.html'], ['Quality', 'quality.html'], ['Life at Echjay', 'life-at-echjay.html'], ['Join Echjay', 'join-echjay.html'], ['Awards & Recognition', 'awards.html'], ['Enquire', 'enquire.html']];
+page({ file: 'sitemap.html', active: 'sitemap', title: 'Page index', body: `
+${pageHead('Page index', '<p>All pages in this wireframe, in sitemap order.</p>')}
+<section class="sec sec--flush"><div class="wrap"><ol class="smap">${smap.map(([t, h]) => `<li><a href="${h}">${t}</a></li>`).join('')}</ol>
+<h2 class="small-h">All product detail pages</h2><ul class="chips">${D.products.map((p) => `<li><a href="products/${p.slug}.html">${p.name}</a></li>`).join('')}</ul></div></section>` });
+
+console.log('built', 13 + D.products.length, 'pages');

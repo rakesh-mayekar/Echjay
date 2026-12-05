@@ -109,6 +109,9 @@ function page({ file, title, active, body, r = '', full = false }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} | Echjay wireframe</title>
 <meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Open+Sans:wght@400;600&family=Inconsolata:wght@500&display=swap">
 <link rel="stylesheet" href="${r}css/wf.css">
 <script src="${r}js/wf.js" defer></script>
 </head>

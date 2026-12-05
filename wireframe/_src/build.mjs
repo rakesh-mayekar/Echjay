@@ -30,7 +30,7 @@ function header(r, active) {
     ? `<li><details${n.children.some((c) => c.key === active) ? ' open' : ''}><summary>${n.label} ${chev}</summary><ul>${n.children.map((c) => `<li><a href="${r}${c.href}"${cur(c.key)}>${c.label}</a></li>`).join('')}</ul></details></li>`
     : `<li><a href="${r}${n.href}"${cur(n.key)}>${n.label}</a></li>`).join('');
   return `<a class="skip" href="#main">Skip to content</a>
-<div class="wf-bar">Wireframe for structure approval. Not final design. <a href="${r}sitemap.html">Page index</a></div>
+<div class="wf-bar"><span class="wf-bar__long">Wireframe for structure approval. Not final design.</span><span class="wf-bar__short">Wireframe. Not final design.</span> <a href="${r}sitemap.html">Page index</a></div>
 <header class="hdr" data-hdr>
   <div class="wrap hdr__in">
     <a class="wordmark" href="${r}index.html" aria-label="Echjay home">ECHJAY</a>

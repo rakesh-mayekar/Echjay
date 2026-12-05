@@ -1023,3 +1023,13 @@ main > .sec--alt { border-top: 1px solid var(--line); }
 .ftr { border-top: 1px solid var(--line); }
 .mb__ph { justify-items: end; padding-right: 8%; }
 @media (max-width: 760px) { .mb__ph { justify-items: center; align-content: start; padding: 40px 0 0; } }
+/* touch screens: footer links get a 40px tap height */
+@media (max-width: 1024px) {
+  .ftr li { padding: 0; }
+  .ftr li a, .ftr__base a { display: inline-flex; align-items: center; min-height: 40px; }
+}
+/* responsive fixes */
+.field > label.opt { font-family: var(--font); font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--body); margin-bottom: 0; }
+.drawer__list .chev { width: 14px; height: 14px; overflow: visible; }
+.wf-bar__short { display: none; }
+@media (max-width: 760px) { .wf-bar__long { display: none; } .wf-bar__short { display: inline; } }

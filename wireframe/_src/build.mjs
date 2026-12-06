@@ -49,8 +49,8 @@ function footer(r) {
   const col = (t, ls) => `<div><h2 class="ftr__h">${t}</h2><ul>${ls.map(([a, h]) => `<li><a href="${r}${h}">${a}</a></li>`).join('')}</ul></div>`;
   return `<footer class="ftr">
   <div class="wrap ftr__grid">
-    <div class="ftr__brand"><a class="wordmark" href="${r}index.html" aria-label="Echjay home">ECHJAY</a><p>Echjay Industries Pvt. Ltd.</p></div>
-    ${col('Company', [['About Echjay', 'about.html'], ['Facilities', 'facilities.html'], ['Quality', 'quality.html'], ['Awards & Recognition', 'awards.html']])}
+    <div class="ftr__brand"><a class="wordmark" href="${r}index.html" aria-label="Echjay home">ECHJAY</a><p class="ftr__tag">${D.glance.headline}</p><p>Echjay Industries Pvt. Ltd.</p></div>
+    ${col('Company', [['About Echjay', 'about.html'], ['Facilities', 'facilities.html'], ['Quality', 'quality.html'], ['Sustainability', 'sustainability.html'], ['Awards & Recognition', 'awards.html']])}
     ${col('Sectors & Products', [['Sectors Overview', 'sectors.html'], ['Automotive', 'automotive.html'], ['Non-Automotive', 'non-automotive.html'], ['Products', 'products.html']])}
     ${col('Careers', [['Life at Echjay', 'life-at-echjay.html'], ['Join Echjay', 'join-echjay.html'], ['Enquire', 'enquire.html']])}
     <div><h2 class="ftr__h">Contact</h2><address>${P('Head office address pending')}<br>${P('Plant address pending')}<br>${P('Phone pending')}<br>${P('Email pending')}</address></div>
@@ -69,18 +69,19 @@ const card = (r, p, h = 'h3') => `<article class="pcard" data-sectors="${p.secto
 </article>`;
 
 /** Master banner: full-screen slider. slides: [{ h, p, actions }]. First slide carries the page h1. */
-const masterBanner = (slides) => `<section class="mb" aria-roledescription="carousel" aria-label="Master banner" data-mb>
+const masterBanner = (slides, card = '') => `<section class="mb" aria-roledescription="carousel" aria-label="Master banner" data-mb>
   <div class="mb__slides" aria-live="off">
     ${slides.map((sl, i) => `<div class="mb__slide${i === 0 ? ' is-on' : ''}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${slides.length}" id="mb-${i + 1}"${i ? ' aria-hidden="true"' : ''}>
       ${ph(`Hero Media: Slide ${i + 1} (full-screen image)`, 'auto', 'mb__ph')}
       <div class="wrap mb__content">
-        <p class="mb__count" aria-hidden="true">${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}</p>
+        <p class="eyebrow">${sl.eyebrow || `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`}</p>
         ${i === 0 ? `<h1>${sl.h}</h1>` : `<h2 class="mb__h">${sl.h}</h2>`}
         <p class="lead">${sl.p}</p>
         <div class="actions">${sl.actions}</div>
       </div>
     </div>`).join('')}
   </div>
+  ${card}
   <div class="wrap mb__ctrl">
     <div class="mb__dots">${slides.map((_, i) => `<button type="button" class="mb__dot" aria-label="Go to slide ${i + 1}" aria-controls="mb-${i + 1}"${i === 0 ? ' aria-current="true"' : ''}></button>`).join('')}</div>
     <div class="mb__btns">
@@ -99,9 +100,13 @@ const pageHead = (title, lead = '', media = '') => media
   ? `<section class="pb"><div class="pb__media">${media}</div><div class="wrap pb__in"><div class="pb__card"><h1>${title}</h1>${lead ? `<div class="lead">${lead}</div>` : ''}</div></div></section>`
   : `<section class="phead phead--band"><div class="wrap"><h1>${title}</h1>${lead ? `<div class="lead">${lead}</div>` : ''}</div></section>`;
 const heroBand = (label) => `<div class="wrap">${ph(label, '21/8', 'ph--hero')}</div>`;
-const enquiryCta = (r, heading = 'Have a requirement to discuss?', href = 'enquire.html') => `<section class="sec sec--alt"><div class="wrap cta"><div><h2>${heading}</h2><p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')}</p></div><div class="cta__act">${btn(r, href, 'Enquire')}</div></div></section>`;
+const enquiryCta = (r, heading = 'Have a requirement to discuss?', href = 'enquire.html') => `<section class="sec ctaw"><div class="wrap cta cta--panel"><div><h2>${heading}</h2><p>${L('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')}</p></div><div class="cta__act">${btn(r, href, 'Enquire')}${btn(r, 'products.html', 'View Products', 'secondary')}</div></div></section>`;
 
 function page({ file, title, active, body, r = '', full = false }) {
+  body = body.replace(/<nav class="crumbs wrap"([\s\S]*?<\/nav>)\s*<section class="pb"><div class="pb__media">([\s\S]*?<\/div>)<\/div><div class="wrap pb__in">/,
+    (_, nav, media) => `<section class="pb"><div class="pb__media">${media}</div><div class="wrap pb__in"><nav class="crumbs"${nav}`);
+  const hero = /^\s*<section class="(mb|pb)"/.test(body);
+  const cls = [full && 'page--full', hero && 'has-hero'].filter(Boolean).join(' ');
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -115,7 +120,7 @@ function page({ file, title, active, body, r = '', full = false }) {
 <link rel="stylesheet" href="${r}css/wf.css">
 <script src="${r}js/wf.js" defer></script>
 </head>
-<body${full ? ' class="page--full"' : ''}>
+<body${cls ? ` class="${cls}"` : ''}>
 ${header(r, active)}
 <main id="main">
 ${body}
@@ -137,68 +142,117 @@ const capCards = (r) => `<ul class="capcards">${D.capabilities.map((c) => `<li><
 const nlist = (items, cls = '') => `<ol class="nlist ${cls}">${items.map(([t, d], i) => `<li><span class="nlist__n">${String(i + 1).padStart(2, '0')}</span><h3>${t}</h3><div class="nlist__d">${d}</div></li>`).join('')}</ol>`;
 const first = (t) => (t.match(/^.*?\.(?=\s|$)/) || [t])[0];
 
+/** Impact slider: full-screen crossfade slides. slides: [{ fig, title, cap, text, href, cta, img }] */
+const impactSlider = (id, label, slides) => `<section class="imp" id="${id}" aria-roledescription="carousel" aria-label="${esc(label)}" data-imp>
+  ${slides.map((sl, i) => `<div class="imp__slide${i === 0 ? ' is-on' : ''}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${slides.length}"${i ? ' aria-hidden="true"' : ''}>
+    ${ph(sl.img, 'auto', 'imp__ph')}
+    <div class="wrap imp__in">
+      <div class="imp__top"><span class="imp__fig">${sl.fig}</span><div class="imp__meta"><h3>${sl.title}</h3><p>${sl.cap}</p></div></div>
+      <div class="imp__bottom"><p class="imp__text">${sl.text}</p>${link('', sl.href, sl.cta)}</div>
+    </div>
+  </div>`).join('')}
+  <div class="wrap imp__ctrl"><span class="imp__count" aria-live="polite">01 / ${String(slides.length).padStart(2, '0')}</span><div class="imp__btns"><button type="button" data-imp-prev aria-label="Previous slide">←</button><button type="button" data-imp-next aria-label="Next slide">→</button></div></div>
+</section>`;
+
 // ================= PAGES =================
 const auto = D.products.filter((p) => p.sectors.includes('automotive'));
 const non = D.products.filter((p) => p.sectors.includes('non-automotive'));
 const emer = D.products.filter((p) => p.sectors.includes('emerging'));
 const capNav = (r) => `<ul class="caprow">${D.capabilities.map((c) => `<li><a href="${r}facilities.html#${c.key}"><span class="caprow__l">${c.letter}</span>${c.name}</a></li>`).join('')}</ul>`;
 
-// HOME
+// HOME (v6: section patterns from the client's reference board, content from the sheet)
+const eyebrow = (t, cls = '') => `<span class="eyebrow ${cls}">${t}</span>`;
+const pin = '<svg class="pin-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const dot = '<span class="fx__ic" aria-hidden="true"></span>';
+/** Feature card: image with tags over it, then icon + title + text (reference: "Data-Driven" cards) */
+const fx = (href, img, tags, title, text) => `<a class="fx" href="${href}">
+  <div class="fx__media">${ph(img, '16/10')}<ul class="fx__tags">${tags.map((t) => `<li>${t}</li>`).join('')}</ul></div>
+  <div class="fx__body"><h3>${dot}${title}</h3><p>${text}</p><span class="tlink" aria-hidden="true">Explore ${arrow}</span></div>
+</a>`;
+const homeStats = [['50+', 'Expertise', D.numbers[0][1]], ['3', 'Leadership', D.numbers[1][1]], ['2,000+', 'Workforce', D.numbers[2][1]], ['9,000 MT', 'Capacity', D.numbers[4][1]]];
+const lifeValues = [D.values[4], D.values[3], D.values[5]];
+
 page({ file: 'index.html', active: 'home', title: 'Home', body: `
 ${masterBanner([
-  { h: D.glance.headline, p: D.glance.paras[0], actions: btn('', 'products.html', 'Explore Products') + btn('', 'sectors.html', 'Sectors & Capabilities', 'secondary') },
-  { h: D.automotive.title, p: D.automotive.short, actions: btn('', 'automotive.html', 'Explore Automotive') + btn('', 'products.html?sector=automotive', 'Automotive Products', 'secondary') },
-  { h: D.nonAutomotive.title, p: D.nonAutomotive.short, actions: btn('', 'non-automotive.html', 'Explore Non-Automotive') + btn('', 'products.html?sector=non-automotive', 'Non-Automotive Products', 'secondary') },
+  { eyebrow: 'Steel forgings &amp; precision-machined components', h: D.glance.headline, p: D.glance.paras[0], actions: btn('', 'products.html', 'Explore Products') + btn('', 'sectors.html', 'Sectors & Capabilities', 'secondary') },
+  { eyebrow: 'Automotive', h: D.automotive.title, p: D.automotive.short, actions: btn('', 'automotive.html', 'Explore Automotive') + btn('', 'products.html?sector=automotive', 'Automotive Products', 'secondary') },
+  { eyebrow: 'Non-Automotive', h: D.nonAutomotive.title, p: D.nonAutomotive.short, actions: btn('', 'non-automotive.html', 'Explore Non-Automotive') + btn('', 'products.html?sector=non-automotive', 'Non-Automotive Products', 'secondary') },
+], `<a class="mb__card" href="about.html">${ph('Plant Image', '4/3', 'mb__card-ph')}<span class="mb__card-t"><strong>${D.numbers[0][0]}</strong><span>${D.numbers[0][1]}</span></span></a>`)}
+
+<section class="sec hi">
+  <div class="wrap hi__grid">
+    <div class="hi__l">
+      <h2>Over five decades of manufacturing</h2>
+      <div class="hi__foot"><p>${D.glance.paras[1]}</p>${btn('', 'about.html', 'About Echjay')}</div>
+    </div>
+    <dl class="hi__stats">${homeStats.map(([n, chip, l]) => `<div><dt>${n}</dt><dd><span class="chip">${chip}</span><span class="hi__l2">${l}</span></dd></div>`).join('')}</dl>
+  </div>
+  <div class="wrap"><p class="note">* ${P('Footnote for asterisked figures pending')}</p></div>
+</section>
+
+<section class="sec reach" aria-labelledby="reach-h">
+  <div class="wrap">
+    <div class="reach__head">${eyebrow('Plant Locations')}<h2 id="reach-h">${D.facilities.plantsTitle}</h2><p>${D.facilities.plantsIntro}</p></div>
+    <div class="dmap" role="img" aria-label="Dotted world map placeholder: plant locations and export markets"><span class="dmap__label">Dotted world map · export markets ${P('pending')}</span></div>
+    <ul class="reach__list">${D.facilities.plants.map((p) => { const [n, place] = p.name.split(' – '); return `<li><a href="facilities.html#plants">${pin}<span><strong>${place}</strong><span>${n}${p.tag ? ` · ${p.tag}` : ''}</span></span></a></li>`; }).join('')}</ul>
+  </div>
+</section>
+
+<section class="sec sec--surface sec--full" aria-labelledby="sectors-h">
+  <div class="wrap">
+    <div class="sec__head"><div>${eyebrow('Sectors &amp; Capabilities')}<h2 id="sectors-h">Sectors we serve</h2></div>${link('', 'sectors.html', 'Sectors Overview')}</div>
+    <div class="fx2">
+      ${fx('automotive.html', 'Automotive Image', ['HCV', 'MCV', 'LCV'], 'Automotive', D.automotive.short)}
+      ${fx('non-automotive.html', 'Non-Automotive Image', [...D.nonAutomotive.industries.slice(0, 2).map((i) => i[0]), `+${D.nonAutomotive.industries.length - 2} industries`], 'Non-Automotive', D.nonAutomotive.short)}
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--tight" aria-labelledby="products-h">
+  <div class="wrap">
+    <div class="sec__head"><h2 id="products-h">Products</h2>${btn('', 'products.html', 'View All Products', 'secondary')}</div>
+    <ul class="pstrip">${D.featured.map((sl) => { const p = bySlug(sl); return `<li><a href="products/${p.slug}.html">${ph('Product Image', '4/3')}<h3>${esc(p.name)}</h3><span class="pill">View <span class="pill__dot" aria-hidden="true"></span></span></a></li>`; }).join('')}</ul>
+  </div>
+</section>
+
+<section class="capgrid" aria-labelledby="cap-h">
+  ${ph('Capabilities Image: full-bleed', 'auto', 'capgrid__ph')}
+  <ul class="capgrid__cells">
+    <li class="capgrid__intro">${eyebrow('Capabilities')}<h2 id="cap-h">${D.facilities.capTitle}</h2>${link('', 'facilities.html#capabilities', 'All capabilities')}</li>
+    ${D.capabilities.map((c) => `<li><a href="facilities.html#${c.key}"><span class="capgrid__l">${c.letter}</span><h3>${c.name}</h3><p>${first(c.intro)}</p><span class="capgrid__arr" aria-hidden="true">↗</span></a></li>`).join('')}
+  </ul>
+</section>
+
+<section class="sec" aria-labelledby="fq-h">
+  <div class="wrap">
+    <div class="sec__head"><div>${eyebrow('Infrastructure')}<h2 id="fq-h">Facilities &amp; Quality</h2></div></div>
+    <div class="fx2">
+      ${fx('facilities.html', 'Facility Image', [`${D.facilities.figures[1][0]} workforce`, `${D.facilities.figures[3][0]} forging technologies`], 'Facilities', D.facilities.paras[0])}
+      ${fx('quality.html', 'Inspection Image', ['Metallurgical testing', 'NDT', 'Metrology'], 'Quality', first(D.capabilities[4].intro))}
+    </div>
+  </div>
+</section>
+
+${impactSlider('sustainability-slider', 'Sustainability', [
+  { fig: D.sustainability.figures[0][0], title: D.sustainability.initiatives[0][0], cap: D.sustainability.figures[0][1], text: D.sustainability.initiatives[0][1][0], href: 'sustainability.html', cta: 'Explore Sustainability', img: 'Sustainability Image: renewable energy' },
+  { fig: D.sustainability.figures[1][0], title: D.sustainability.timeline[0][1], cap: D.sustainability.figures[1][1], text: D.sustainability.timeline[0][2], href: 'sustainability.html#journey', cta: 'Our Sustainability Journey', img: 'Sustainability Image: wind energy' },
+  { fig: D.sustainability.figures[2][0], title: D.sustainability.timeline[3][1], cap: D.sustainability.figures[2][1], text: D.sustainability.timeline[3][2], href: 'sustainability.html#journey', cta: 'Our Sustainability Journey', img: 'Sustainability Image: rooftop solar' },
+  { fig: D.sustainability.figures[3][0], title: D.sustainability.initiatives[1][0], cap: D.sustainability.figures[3][1], text: D.sustainability.initiatives[1][1][0], href: 'sustainability.html#initiatives', cta: 'Our Sustainability Initiatives', img: 'Sustainability Image: rainwater harvesting' },
 ])}
 
-<section class="sec">
-  <div class="wrap split">
-    ${ph('Manufacturing Image', '4/3')}
-    <div>
-      <h2>Over five decades of manufacturing</h2>
-      <p>${D.glance.paras[1]}</p>
-      ${figures(D.numbers.slice(0, 3), 'figs--3')}
-      ${link('', 'about.html', 'About Echjay')}
-    </div>
+<section class="sec life" aria-labelledby="life-h">
+  <div class="wrap">
+    <div class="collage" role="img" aria-label="Photo collage placeholder: teams, shop floor and workplace">${Array.from({ length: 12 }, (_, i) => `<span class="collage__t collage__t--${i + 1}"><svg class="ph__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17.5 4.5-4.5 3.5 3.5 3-3 5 4.5"/></svg></span>`).join('')}</div>
+    <div class="life__head">${eyebrow('Life at Echjay', 'eyebrow--chip')}<h2 id="life-h">A dedicated workforce of ${D.numbers[2][0]}<span>guided by ${D.numbers[1][0].replace('3', 'three')} generations of family leadership</span></h2></div>
+    <ul class="life__vals">${lifeValues.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ul>
+    <div class="actions actions--center">${btn('', 'life-at-echjay.html', 'Life at Echjay')}${btn('', 'join-echjay.html', 'Join Echjay', 'secondary')}</div>
   </div>
 </section>
 
-<section class="sec sec--alt sec--full">
+<section class="sec sec--surface" aria-labelledby="aw-h">
   <div class="wrap">
-    <div class="sec__head"><h2>Sectors &amp; Capabilities</h2>${link('', 'sectors.html', 'Sectors Overview')}</div>
-    <div class="duo">
-      <a class="block" href="automotive.html">${ph('Manufacturing Image', '16/10')}<h3>Automotive</h3><p>${D.automotive.short}</p><span class="tlink" aria-hidden="true">Explore Automotive ${arrow}</span></a>
-      <a class="block" href="non-automotive.html">${ph('Manufacturing Image', '16/10')}<h3>Non-Automotive</h3><p>${D.nonAutomotive.short}</p><span class="tlink" aria-hidden="true">Explore Non-Automotive ${arrow}</span></a>
-    </div>
-    <h3 class="small-h">Capabilities</h3>
-    ${capNav('')}
-  </div>
-</section>
-
-<section class="sec">
-  <div class="wrap">
-    <div class="sec__head"><h2>Products</h2>${btn('', 'products.html', 'View All Products', 'secondary')}</div>
-    <div class="grid3">${D.featured.map((s) => card('', bySlug(s))).join('')}</div>
-  </div>
-</section>
-
-<section class="sec">
-  <div class="wrap">
-    <div class="sec__head"><h2>Facilities &amp; Quality</h2></div>
-    <div class="duo duo--cards">
-      <a class="fcard" href="facilities.html">${ph('Facility Image', '16/10')}<div class="fcard__body"><h3>Facilities</h3><p>${D.facilities.paras[0]}</p><span class="tlink" aria-hidden="true">View Facilities ${arrow}</span></div></a>
-      <a class="fcard" href="quality.html">${ph('Inspection Image', '16/10')}<div class="fcard__body"><h3>Quality</h3><p>${first(D.capabilities[4].intro)}</p><span class="tlink" aria-hidden="true">View Quality ${arrow}</span></div></a>
-    </div>
-  </div>
-</section>
-
-<section class="sec sec--surface">
-  <div class="wrap">
-    <div class="sec__head"><h2>Careers &amp; Recognition</h2></div>
-    <div class="duo">
-      <a class="mini" href="life-at-echjay.html">${ph('Team Image', '3/2')}<div><h3>Life at Echjay</h3><p>${L('Lorem ipsum dolor sit amet, consectetur.')}</p><span class="tlink" aria-hidden="true">Careers ${arrow}</span></div></a>
-      <a class="mini" href="awards.html">${ph('Award Image', '3/2')}<div><h3>Awards &amp; Recognition</h3><p>${L('Lorem ipsum dolor sit amet, consectetur.')}</p><span class="tlink" aria-hidden="true">View Awards ${arrow}</span></div></a>
-    </div>
+    <div class="sec__head"><div>${eyebrow('Recognition')}<h2 id="aw-h">Awards &amp; Recognition</h2></div>${link('', 'awards.html', 'View Awards')}</div>
+    <ul class="stag">${[1, 2, 3, 4].map((n) => `<li><a href="awards.html">${ph('Award Image', n % 2 ? '4/5' : '1/1')}<h3>${P('Award title')}</h3><p class="stag__y">${P('Year')}</p></a></li>`).join('')}</ul>
   </div>
 </section>
 ${enquiryCta('')}` });
@@ -267,13 +321,9 @@ ${pageHead('About Echjay', `<p>${D.glance.headline}</p>`, ph('Page Banner Image'
 <section class="sec" id="sustainability">
   <div class="wrap">
     <p class="kicker">05 Sustainability</p>
-    <div class="split split--text"><h2>${D.sustainability.title}</h2><div class="prose">${paras(D.sustainability.paras)}</div></div>
+    <div class="split split--text"><h2>${D.sustainability.title}</h2><div class="prose"><p>${D.sustainability.paras[0]}</p><p>${D.sustainability.paras[1]}</p>${link('', 'sustainability.html', 'View Sustainability')}</div></div>
     ${stats(D.sustainability.figures, 'stats--4')}
     ${asteriskNote}
-    <h3 class="small-h">Our Sustainability Initiatives</h3>
-    ${nlist(D.sustainability.initiatives.map(([t, ps]) => [t, paras(ps)]))}
-    <h3 class="small-h">Our Sustainability Journey</h3>
-    <table class="mtable"><caption class="visually-hidden">Sustainability milestones by year</caption><thead><tr><th scope="col">Year</th><th scope="col">Initiative</th><th scope="col">Detail</th></tr></thead><tbody>${D.sustainability.timeline.map(([y, t, d]) => `<tr><td class="mtable__y">${y}</td><th scope="row">${t}</th><td>${d}</td></tr>`).join('')}</tbody></table>
   </div>
 </section>
 
@@ -490,6 +540,43 @@ ${pageHead('Quality', `<p>${D.capabilities[4].intro}</p>`, ph('Page Banner Image
 </section>
 ${enquiryCta('')}` });
 
+// SUSTAINABILITY (dedicated page; content from sheet section 05)
+page({ file: 'sustainability.html', active: 'sustainability', title: 'Sustainability', body: `
+${crumbs('', [['Sustainability', '']])}
+${pageHead('Sustainability', `<p>${D.sustainability.title}</p>`, ph('Page Banner Image: renewable energy', 'auto'))}
+<nav class="subnav subnav--center" aria-label="On this page"><div class="wrap"><ul><li><a href="#approach">Our Approach</a></li><li><a href="#initiatives">Initiatives</a></li><li><a href="#journey">Our Journey</a></li></ul></div></nav>
+<section class="sec" id="approach">
+  <div class="wrap">
+    <div class="split split--text"><h2>${D.sustainability.title}</h2><div class="prose">${paras(D.sustainability.paras)}</div></div>
+    ${stats(D.sustainability.figures, 'stats--4')}
+    ${asteriskNote}
+  </div>
+</section>
+<section class="sec" id="initiatives">
+  <div class="wrap pin">
+    <div class="pin__aside">
+      <p class="kicker">Initiatives</p>
+      <h2>Our Sustainability Initiatives</h2>
+      <p>${D.sustainability.paras[1]}</p>
+      <div class="pin__fig"><span class="pin__num">${D.sustainability.figures[0][0]}</span><span class="pin__lbl">${D.sustainability.figures[0][1]}</span></div>
+    </div>
+    <ol class="pin__list">${D.sustainability.initiatives.map(([t, ps], i) => `<li class="pin__item">${ph(t + ' Image', '16/9')}<span class="pin__n">${String(i + 1).padStart(2, '0')}</span><h3>${t}</h3>${paras(ps)}</li>`).join('')}</ol>
+  </div>
+</section>
+<section class="sec" id="journey">
+  <div class="wrap">
+    <h2>Our Sustainability Journey</h2>
+    <table class="mtable mt"><caption class="visually-hidden">Sustainability milestones by year</caption><thead><tr><th scope="col">Year</th><th scope="col">Initiative</th><th scope="col">Detail</th></tr></thead><tbody>${D.sustainability.timeline.map(([y, t, d]) => `<tr><td class="mtable__y">${y}</td><th scope="row">${t}</th><td>${d}</td></tr>`).join('')}</tbody></table>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap split">
+    ${ph('Hospital Image', '4/3')}
+    <div><p class="kicker">Beyond Manufacturing</p><h2>${D.csr.trust}</h2><p>${D.csr.paras[1]}</p>${link('', 'about.html#csr', 'Corporate Social Responsibility')}</div>
+  </div>
+</section>
+${enquiryCta('')}` });
+
 // LIFE AT ECHJAY (company content from the sheet; culture themes pending)
 page({ file: 'life-at-echjay.html', active: 'life', title: 'Life at Echjay', body: `
 ${crumbs('', [['Careers', 'life-at-echjay.html'], ['Life at Echjay', '']])}
@@ -619,10 +706,10 @@ ${pageHead('Enquire', `<p>${L('Lorem ipsum dolor sit amet, consectetur adipiscin
 <script type="application/json" id="products-data">${JSON.stringify(Object.fromEntries(D.products.map((p) => [p.slug, { name: p.name, sector: p.sectors[0] }])))}</script>` });
 
 // SITEMAP (walkthrough index)
-const smap = [['Home', 'index.html'], ['About Echjay', 'about.html'], ['Sectors Overview', 'sectors.html'], ['Automotive', 'automotive.html'], ['Non-Automotive', 'non-automotive.html'], ['Products', 'products.html'], ['Product Detail (example)', `products/${D.products[0].slug}.html`], ['Facilities', 'facilities.html'], ['Quality', 'quality.html'], ['Life at Echjay', 'life-at-echjay.html'], ['Join Echjay', 'join-echjay.html'], ['Awards & Recognition', 'awards.html'], ['Enquire', 'enquire.html']];
+const smap = [['Home', 'index.html'], ['About Echjay', 'about.html'], ['Sectors Overview', 'sectors.html'], ['Automotive', 'automotive.html'], ['Non-Automotive', 'non-automotive.html'], ['Products', 'products.html'], ['Product Detail (example)', `products/${D.products[0].slug}.html`], ['Facilities', 'facilities.html'], ['Quality', 'quality.html'], ['Sustainability', 'sustainability.html'], ['Life at Echjay', 'life-at-echjay.html'], ['Join Echjay', 'join-echjay.html'], ['Awards & Recognition', 'awards.html'], ['Enquire', 'enquire.html']];
 page({ file: 'sitemap.html', active: 'sitemap', title: 'Page index', body: `
 ${pageHead('Page index', '<p>All pages in this wireframe, in sitemap order.</p>')}
 <section class="sec sec--flush"><div class="wrap"><ol class="smap">${smap.map(([t, h]) => `<li><a href="${h}">${t}</a></li>`).join('')}</ol>
 <h2 class="small-h">All product detail pages</h2><ul class="chips">${D.products.map((p) => `<li><a href="products/${p.slug}.html">${p.name}</a></li>`).join('')}</ul></div></section>` });
 
-console.log('built', 13 + D.products.length, 'pages');
+console.log('built', 14 + D.products.length, 'pages');

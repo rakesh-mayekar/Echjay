@@ -17,6 +17,7 @@ export const nav = [
   { label: 'Products', href: 'products.html', key: 'products' },
   { label: 'Facilities', href: 'facilities.html', key: 'facilities' },
   { label: 'Quality', href: 'quality.html', key: 'quality' },
+  { label: 'Sustainability', href: 'sustainability.html', key: 'sustainability' },
   { label: 'Careers', key: 'careers', children: [
     { label: 'Life at Echjay', href: 'life-at-echjay.html', key: 'life' },
     { label: 'Join Echjay', href: 'join-echjay.html', key: 'join' },

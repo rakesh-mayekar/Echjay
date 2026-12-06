@@ -14,6 +14,13 @@
   });
   document.addEventListener('click', (e) => { if (!e.target.closest('.dd')) close(); });
 
+  /* header: glass over the banner, solid white once the page scrolls */
+  const hdr = $('[data-hdr]');
+  if (hdr) {
+    const upd = () => hdr.classList.toggle('is-scrolled', scrollY > 40);
+    addEventListener('scroll', upd, { passive: true }); upd();
+  }
+
   /* master banner slider: arrows, dots, keys, swipe; autoplay 6s pauses on hover/focus, has a pause button, off for reduced motion */
   const banner = $('[data-mb]');
   if (banner) {
@@ -77,6 +84,25 @@
       items.forEach((li) => { li.hidden = !!b.dataset.type && li.dataset.type !== b.dataset.type; });
     }));
   }
+
+  /* impact slider: crossfade, arrows, keys, swipe, infinite loop, no autoplay (as the reference) */
+  $$('[data-imp]').forEach((imp) => {
+    document.documentElement.classList.add('imp-ready');
+    const slides = $$('.imp__slide', imp), count = $('.imp__count', imp), n = slides.length;
+    let cur = 0;
+    const go = (i) => {
+      cur = (i + n) % n;
+      slides.forEach((sl, k) => { const on = k === cur; sl.classList.toggle('is-on', on); sl.setAttribute('aria-hidden', String(!on)); $$('a, button', sl).forEach((el) => { el.tabIndex = on ? 0 : -1; }); });
+      count.textContent = `${String(cur + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+    };
+    $('[data-imp-prev]', imp).addEventListener('click', () => go(cur - 1));
+    $('[data-imp-next]', imp).addEventListener('click', () => go(cur + 1));
+    imp.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
+    let x0 = null;
+    imp.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    imp.addEventListener('touchend', (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); x0 = null; });
+    go(0);
+  });
 
   /* mobile drawer */
   const mb = $('.menu-btn'), dr = $('#drawer');
